@@ -58,7 +58,7 @@
             margin: 0 auto;
             min-height: 100vh;
             position: relative;
-            padding-bottom: 80px;
+            padding-bottom: 180px;
         }
 
         .page {
@@ -2195,6 +2195,41 @@
                                     icon.setAttribute('data-lucide', 'chevron-up');
                                     lucide.createIcons();
                                 }
+                                
+                                // 自动滚动，确保展开的内容完全可见
+                                setTimeout(() => {
+                                    // 获取卡片元素
+                                    const workoutCard = setsContainer.closest('.workout-card');
+                                    if (workoutCard) {
+                                        // 获取卡片的位置信息
+                                        const cardRect = workoutCard.getBoundingClientRect();
+                                        const setsRect = setsContainer.getBoundingClientRect();
+                                        
+                                        // 计算需要滚动到的位置
+                                        // 考虑底部导航栏和进度条的高度（总共约160px）
+                                        const bottomOffset = 180;
+                                        const viewportHeight = window.innerHeight;
+                                        const cardBottom = setsRect.bottom;
+                                        const availableSpace = viewportHeight - bottomOffset;
+                                        
+                                        // 如果卡片底部超出了可见区域（考虑底部偏移），则滚动
+                                        if (cardBottom > availableSpace) {
+                                            const scrollAmount = cardBottom - availableSpace + 20; // 额外留出20px
+                                            window.scrollBy({
+                                                top: scrollAmount,
+                                                behavior: 'smooth'
+                                            });
+                                        }
+                                        
+                                        // 另外，如果卡片顶部在可视区域上方，也滚动到可见位置
+                                        if (cardRect.top < 0) {
+                                            window.scrollBy({
+                                                top: cardRect.top - 20, // 额外留出20px
+                                                behavior: 'smooth'
+                                            });
+                                        }
+                                    }
+                                }, 100); // 等待DOM更新后再计算位置
                             } else {
                                 setsContainer.style.display = 'none';
                                 // 切换图标为向下
