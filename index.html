@@ -212,6 +212,31 @@
             color: white;
         }
 
+        .workout-delete-btn {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-secondary);
+        }
+
+        .workout-delete-btn:hover {
+            background: var(--accent-danger);
+            border-color: var(--accent-danger);
+            color: white;
+        }
+
+        .workout-delete-btn i {
+            width: 16px;
+            height: 16px;
+        }
+
         .workout-edit-btn i {
             width: 16px;
             height: 16px;
@@ -1147,9 +1172,15 @@
     <div class="app-container">
         <!-- 页面1：今日训练 -->
         <div class="page" id="today-page">
-            <div class="page-header">
-                <h1 class="page-title">今日训练</h1>
-                <p class="date-display" id="today-date"></p>
+            <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h1 class="page-title">今日训练</h1>
+                    <p class="date-display" id="today-date"></p>
+                </div>
+                <button class="add-exercise-btn" id="today-add-exercise-btn" style="margin-top: 4px;">
+                    <i data-lucide="plus"></i>
+                    <span>添加动作</span>
+                </button>
             </div>
             
             <div class="today-workout-container">
@@ -1720,6 +1751,14 @@
             const dateDisplay = document.getElementById('today-date');
             dateDisplay.textContent = formatDateDisplay(currentDate);
             
+            // 添加动作按钮点击事件
+            document.getElementById('today-add-exercise-btn')?.addEventListener('click', () => {
+                // 设置当前选中的日期为今天
+                const dayOfWeek = currentDate.getDay();
+                currentSelectedDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+                showModal('add-exercise-modal');
+            });
+            
             // 渲染今日训练
             renderTodayWorkout();
         }
@@ -1750,7 +1789,7 @@
                     <div class="empty-state">
                         <i data-lucide="dumbbell"></i>
                         <p>今天还没有安排训练计划</p>
-                        <p style="margin-top: 8px; font-size: 12px;">去"计划"页面添加训练动作吧</p>
+                        <p style="margin-top: 8px; font-size: 12px;">点击上方"添加动作"按钮开始训练</p>
                     </div>
                 `;
                 updateProgress(0, 0);
@@ -1769,6 +1808,9 @@
                         <div style="display: flex; gap: 8px; align-items: center;">
                             <button class="workout-edit-btn" data-action="edit" data-index="${index}">
                                 <i data-lucide="edit-2"></i>
+                            </button>
+                            <button class="workout-delete-btn" data-action="delete" data-index="${index}">
+                                <i data-lucide="trash-2"></i>
                             </button>
                             <span class="workout-muscle">${exercise.muscle}</span>
                         </div>
@@ -1808,6 +1850,17 @@
                     editBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         openEditTodayModal(index);
+                    });
+                }
+                
+                // 点击删除按钮
+                const deleteBtn = card.querySelector('.workout-delete-btn');
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        exerciseToDelete = { day: planDay, index: index, source: 'today' };
+                        deleteType = 'today';
+                        showModal('delete-confirm-modal');
                     });
                 }
                 
@@ -2320,9 +2373,37 @@
                 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: []
             };
             
-            // 复制生成的计划
-            Object.keys(generatedPlan).forEach(day => {
-                workoutPlans[day] = generatedPlan[day].map(exercise => ({
+            // 找出所有有训练的日子，按周几顺序排列（0=周一, 1=周二, ..., 6=周日）
+            const trainingDays = [];
+            for (let i = 0; i < 7; i++) {
+                if (generatedPlan[i] && generatedPlan[i].length > 0) {
+                    trainingDays.push({
+                        dayIndex: i,
+                        exercises: generatedPlan[i]
+                    });
+                }
+            }
+            
+            if (trainingDays.length === 0) {
+                alert('没有生成的训练计划可应用！');
+                return;
+            }
+            
+            // 获取今天对应的周几索引（0=周一, 1=周二, ..., 6=周日）
+            const today = new Date();
+            const todayDayOfWeek = today.getDay();
+            const todayPlanDay = todayDayOfWeek === 0 ? 6 : todayDayOfWeek - 1;
+            
+            // 从今天开始，依次向后排列训练日
+            // 例如：今天是周四(3)，训练日有[周一(0), 周三(2), 周五(4)]
+            // 应用后应该是：周四(3)=周一的训练, 周五(4)=周三的训练, 周六(5)=周五的训练
+            
+            trainingDays.forEach((training, index) => {
+                // 计算新的训练日：从今天开始，向后移动 index 天
+                const newDayIndex = (todayPlanDay + index) % 7;
+                
+                // 复制训练到新的日子
+                workoutPlans[newDayIndex] = training.exercises.map(exercise => ({
                     ...exercise
                 }));
             });
@@ -2331,7 +2412,7 @@
             saveData();
             
             // 显示成功提示
-            alert('计划已成功应用！');
+            alert('计划已成功应用！从今天开始按顺序排列训练日。');
             
             // 刷新今日页面
             renderTodayWorkout();
@@ -2763,19 +2844,31 @@
                 const todayDayOfWeek = today.getDay();
                 const todayPlanDay = todayDayOfWeek === 0 ? 6 : todayDayOfWeek - 1;
                 
+                let isTodayPage = false;
+                // 检查当前是否在今日页面（通过检查今日页面是否显示）
+                const todayPage = document.getElementById('today-page');
+                if (todayPage && todayPage.style.display !== 'none') {
+                    isTodayPage = true;
+                }
+                
                 if (currentSelectedDay === todayPlanDay) {
                     const todayKey = formatDateKey(today);
-                    if (workoutHistory[todayKey]) {
-                        // 如果今日已有历史记录，添加新动作到历史记录
-                        workoutHistory[todayKey].exercises.push({
-                            ...newExercise,
-                            completed: false
-                        });
-                        // 更新肌肉列表
-                        workoutHistory[todayKey].muscles = [...new Set(
-                            workoutHistory[todayKey].exercises.map(e => e.muscle)
-                        )];
+                    if (!workoutHistory[todayKey]) {
+                        // 如果今日没有历史记录，创建一个
+                        workoutHistory[todayKey] = {
+                            exercises: [],
+                            muscles: []
+                        };
                     }
+                    // 添加新动作到历史记录
+                    workoutHistory[todayKey].exercises.push({
+                        ...newExercise,
+                        completed: false
+                    });
+                    // 更新肌肉列表
+                    workoutHistory[todayKey].muscles = [...new Set(
+                        workoutHistory[todayKey].exercises.map(e => e.muscle)
+                    )];
                 }
                 
                 // 保存数据
@@ -2788,7 +2881,11 @@
                 document.getElementById('add-exercise-form').reset();
                 
                 // 重新渲染
-                renderDayWorkout();
+                if (isTodayPage) {
+                    renderTodayWorkout();
+                } else {
+                    renderDayWorkout();
+                }
             });
             
             // 关闭添加动作弹窗
