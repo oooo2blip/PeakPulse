@@ -419,6 +419,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            width: 60px;
             min-width: 60px;
             height: 70px;
             background: var(--bg-card);
@@ -427,7 +428,6 @@
             cursor: pointer;
             transition: all var(--transition-fast);
             padding: 8px;
-            flex: 1;
         }
 
         .day-btn:hover {
@@ -1971,6 +1971,26 @@
                 }
                 workoutPlans[currentSelectedDay].push(newExercise);
                 
+                // 检查是否是今天的计划，如果是，同步更新今日历史记录
+                const today = new Date();
+                const todayDayOfWeek = today.getDay();
+                const todayPlanDay = todayDayOfWeek === 0 ? 6 : todayDayOfWeek - 1;
+                
+                if (currentSelectedDay === todayPlanDay) {
+                    const todayKey = formatDateKey(today);
+                    if (workoutHistory[todayKey]) {
+                        // 如果今日已有历史记录，添加新动作到历史记录
+                        workoutHistory[todayKey].exercises.push({
+                            ...newExercise,
+                            completed: false
+                        });
+                        // 更新肌肉列表
+                        workoutHistory[todayKey].muscles = [...new Set(
+                            workoutHistory[todayKey].exercises.map(e => e.muscle)
+                        )];
+                    }
+                }
+                
                 // 保存数据
                 saveData();
                 
@@ -2009,6 +2029,23 @@
                     if (source === 'plan') {
                         // 从计划删除
                         workoutPlans[day].splice(index, 1);
+                        
+                        // 检查是否是今天的计划，如果是，同步更新今日历史记录
+                        const today = new Date();
+                        const todayDayOfWeek = today.getDay();
+                        const todayPlanDay = todayDayOfWeek === 0 ? 6 : todayDayOfWeek - 1;
+                        
+                        if (day === todayPlanDay) {
+                            const todayKey = formatDateKey(today);
+                            if (workoutHistory[todayKey] && workoutHistory[todayKey].exercises[index]) {
+                                workoutHistory[todayKey].exercises.splice(index, 1);
+                                // 更新肌肉列表
+                                workoutHistory[todayKey].muscles = [...new Set(
+                                    workoutHistory[todayKey].exercises.map(e => e.muscle)
+                                )];
+                            }
+                        }
+                        
                         saveData();
                         renderDayWorkout();
                     } else if (source === 'today') {
