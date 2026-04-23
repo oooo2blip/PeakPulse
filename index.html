@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://unpkg.com/body-muscles/dist/umd/body-muscles.umd.min.js"></script>
     <style>
         :root {
             --bg-primary: #0f0f1a;
@@ -1327,22 +1328,22 @@
             }
         }
         
-        /* 肌肉解剖图样式 */
-        .muscle-anatomy-container {
+        /* body-muscles 容器样式 */
+        .body-muscles-container {
             background: var(--bg-card);
             border-radius: var(--radius-lg);
             padding: 20px;
             border: 1px solid var(--border-color);
         }
         
-        .muscle-anatomy-wrapper {
-            position: relative;
+        .body-muscles-wrapper {
             display: flex;
             flex-direction: column;
             align-items: center;
+            width: 100%;
         }
         
-        .muscle-view-selector {
+        .body-muscles-controls {
             display: flex;
             gap: 8px;
             margin-bottom: 16px;
@@ -1350,7 +1351,7 @@
             max-width: 300px;
         }
         
-        .muscle-view-btn {
+        .body-view-btn {
             flex: 1;
             padding: 10px 16px;
             background: var(--bg-tertiary);
@@ -1363,97 +1364,81 @@
             transition: all var(--transition-fast);
         }
         
-        .muscle-view-btn:hover {
+        .body-view-btn:hover {
             border-color: var(--accent-primary);
             color: var(--accent-secondary);
         }
         
-        .muscle-view-btn.active {
+        .body-view-btn.active {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(129, 140, 248, 0.1));
             border-color: var(--accent-primary);
             color: var(--accent-secondary);
         }
         
-        .muscle-anatomy {
+        .body-muscles-chart {
             width: 100%;
             max-width: 300px;
-            height: auto;
+            min-height: 350px;
             display: flex;
             justify-content: center;
             align-items: center;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 10px;
         }
         
-        .muscle-anatomy svg {
+        .body-muscles-chart svg {
             width: 100%;
             height: auto;
             max-height: 400px;
         }
         
-        .muscle-path {
-            cursor: pointer;
-            transition: all var(--transition-fast);
-            stroke-width: 1.5;
-            stroke-linejoin: round;
-            stroke-linecap: round;
-        }
-        
-        .muscle-path:hover {
-            filter: brightness(1.2);
-            stroke-width: 2.5;
-        }
-        
-        .muscle-tooltip {
-            position: absolute;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 8px 12px;
-            font-size: 12px;
-            color: var(--text-primary);
-            pointer-events: none;
-            z-index: 100;
-            opacity: 0;
-            transition: opacity var(--transition-fast);
-            box-shadow: var(--shadow-lg);
-        }
-        
-        .muscle-tooltip.show {
-            opacity: 1;
-        }
-        
-        .muscle-tooltip .muscle-name {
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-        
-        .muscle-tooltip .muscle-frequency {
-            color: var(--text-secondary);
-            font-size: 11px;
-        }
-        
-        .muscle-legend {
+        .body-muscles-legend {
             display: flex;
             justify-content: center;
-            gap: 24px;
+            gap: 16px;
             margin-top: 16px;
             padding-top: 16px;
             border-top: 1px solid var(--border-color);
             width: 100%;
             max-width: 300px;
+            flex-wrap: wrap;
         }
         
-        .legend-item {
+        .body-muscles-legend .legend-item {
             display: flex;
             align-items: center;
             gap: 6px;
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-secondary);
         }
         
-        .legend-color {
-            width: 14px;
-            height: 14px;
-            border-radius: 3px;
+        .body-muscles-legend .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        
+        .body-muscles-info {
+            margin-top: 12px;
+            padding: 10px 16px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            width: 100%;
+            max-width: 300px;
+            text-align: center;
+        }
+        
+        .body-muscles-info .muscle-info-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .body-muscles-info .muscle-info-stats {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
         }
         
         /* 记录提示样式 */
@@ -1676,13 +1661,6 @@
                     </div>
                 </div>
                 
-                <div class="muscle-stats-container">
-                    <h3 class="stats-section-title">肌肉训练频率</h3>
-                    <div class="muscle-stats" id="muscle-stats">
-                        <!-- 肌肉训练频率将通过JS动态生成 -->
-                    </div>
-                </div>
-                
                 <div class="chart-container">
                     <h3 class="stats-section-title">动作历史曲线图</h3>
                     <div class="chart-controls">
@@ -1700,29 +1678,37 @@
                     </div>
                 </div>
                 
-                <div class="muscle-anatomy-container">
-                    <h3 class="stats-section-title">肌肉训练状态</h3>
-                    <div class="muscle-anatomy-wrapper">
-                        <div class="muscle-view-selector">
-                            <button class="muscle-view-btn active" data-view="front">正面</button>
-                            <button class="muscle-view-btn" data-view="back">背面</button>
+                <div class="body-muscles-container">
+                    <h3 class="stats-section-title">肌肉训练频率</h3>
+                    <div class="body-muscles-wrapper">
+                        <div class="body-muscles-controls">
+                            <button class="body-view-btn active" data-view="FRONT">正面</button>
+                            <button class="body-view-btn" data-view="BACK">背面</button>
                         </div>
-                        <div class="muscle-anatomy" id="muscle-anatomy">
-                            <!-- 肌肉解剖图将通过JS动态生成 -->
+                        <div class="body-muscles-chart" id="body-muscles-chart">
+                            <!-- body-muscles 图表将通过JS动态生成 -->
                         </div>
-                        <div class="muscle-legend">
+                        <div class="body-muscles-legend">
                             <div class="legend-item">
-                                <div class="legend-color" style="background: var(--accent-success);"></div>
-                                <span>活跃</span>
+                                <div class="legend-color" style="background: #64748b;"></div>
+                                <span>未训练</span>
                             </div>
                             <div class="legend-item">
-                                <div class="legend-color" style="background: var(--accent-warning);"></div>
-                                <span>一般</span>
+                                <div class="legend-color" style="background: #fbbf24;"></div>
+                                <span>轻度</span>
                             </div>
                             <div class="legend-item">
-                                <div class="legend-color" style="background: var(--accent-primary);"></div>
+                                <div class="legend-color" style="background: #f97316;"></div>
+                                <span>中度</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #ef4444;"></div>
                                 <span>高频</span>
                             </div>
+                        </div>
+                        <div class="body-muscles-info" id="body-muscles-info">
+                            <div class="muscle-info-name">鼠标悬停查看肌肉详情</div>
+                            <div class="muscle-info-stats">点击部位切换视图</div>
                         </div>
                     </div>
                 </div>
@@ -3605,46 +3591,11 @@
             // 计算最高频率
             const maxFrequency = Math.max(...Object.values(muscleFrequency), 1);
             
-            // 渲染肌肉频率
-            const muscleStatsContainer = document.getElementById('muscle-stats');
-            muscleStatsContainer.innerHTML = Object.entries(muscleFrequency)
-                .filter(([_, count]) => count > 0)
-                .map(([muscle, count]) => {
-                    const percentage = Math.round((count / maxFrequency) * 100);
-                    let freqClass = 'freq-1';
-                    if (percentage >= 80) freqClass = 'freq-3';
-                    else if (percentage >= 50) freqClass = 'freq-2';
-                    
-                    return `
-                        <div class="muscle-stat-card">
-                            <div class="muscle-name">${muscle}</div>
-                            <div class="muscle-frequency-bar">
-                                <div class="muscle-frequency-fill ${freqClass}" style="width: ${percentage}%"></div>
-                            </div>
-                            <div class="muscle-frequency-text">
-                                <span>训练频率</span>
-                                <span class="muscle-frequency-count">${count}次</span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            
-            // 如果没有数据
-            if (muscleStatsContainer.innerHTML === '') {
-                muscleStatsContainer.innerHTML = `
-                    <div class="empty-state" style="grid-column: span 2;">
-                        <i data-lucide="bar-chart-2"></i>
-                        <p>还没有训练数据</p>
-                        <p style="margin-top: 8px; font-size: 12px;">开始训练后这里会显示统计信息</p>
-                    </div>
-                `;
-            }
-            
             // 渲染动作历史曲线图
             renderExerciseChart();
             
-            // 渲染肌肉解剖图
-            renderMuscleAnatomy(muscleFrequency);
+            // 初始化 body-muscles 图表
+            initBodyMusclesChart(muscleFrequency);
             
             lucide.createIcons();
         }
@@ -3848,341 +3799,204 @@
             return isNewRecord;
         }
         
-        // 渲染肌肉解剖图
-        function renderMuscleAnatomy(muscleFrequency) {
-            const muscleAnatomy = document.getElementById('muscle-anatomy');
+        // 全局 body-muscles 图表实例
+        let bodyMusclesChart = null;
+        
+        // 肌肉部位中文名称映射
+        const muscleChineseNames = {
+            'chest-upper': '上胸部',
+            'chest-lower': '下胸部',
+            'lats': '背阔肌',
+            'traps': '斜方肌',
+            'traps-upper': '上斜方肌',
+            'traps-middle': '中斜方肌',
+            'deltoids-front': '前三角肌',
+            'deltoids-side': '侧三角肌',
+            'deltoids-back': '后三角肌',
+            'triceps': '肱三头肌',
+            'biceps': '肱二头肌',
+            'forearms': '前臂',
+            'abs-upper': '上腹肌',
+            'abs-lower': '下腹肌',
+            'obliques': '腹斜肌',
+            'glutes': '臀部',
+            'quads': '股四头肌',
+            'hamstrings': '腘绳肌',
+            'calves': '小腿',
+            'serratus': '前锯肌',
+            'erector-spinae': '竖脊肌',
+            'rhomboids': '菱形肌',
+            'teres-major': '大圆肌',
+            'infraspinatus': '冈下肌',
+            'supraspinatus': '冈上肌'
+        };
+        
+        // 项目肌肉分组与 body-muscles 部位的映射
+        function getMuscleIdsForGroup(muscleGroup, side = null) {
+            const muscleMap = {
+                '胸部': ['chest-upper-left', 'chest-upper-right', 'chest-lower-left', 'chest-lower-right', 'serratus-left', 'serratus-right'],
+                '背部': ['lats-left', 'lats-right', 'traps-upper', 'traps-middle', 'rhomboids-left', 'rhomboids-right', 'teres-major-left', 'teres-major-right', 'infraspinatus-left', 'infraspinatus-right', 'erector-spinae-left', 'erector-spinae-right'],
+                '肩部': ['deltoids-front-left', 'deltoids-front-right', 'deltoids-side-left', 'deltoids-side-right', 'deltoids-back-left', 'deltoids-back-right', 'supraspinatus-left', 'supraspinatus-right'],
+                '肱二头肌': ['biceps-left', 'biceps-right'],
+                '肱三头肌': ['triceps-left', 'triceps-right'],
+                '腿部': ['quads-left', 'quads-right', 'hamstrings-left', 'hamstrings-right', 'calves-left', 'calves-right'],
+                '臀部': ['glutes-left', 'glutes-right'],
+                '核心': ['abs-upper', 'abs-lower', 'obliques-left', 'obliques-right'],
+                '前臂': ['forearms-left', 'forearms-right']
+            };
+            return muscleMap[muscleGroup] || [];
+        }
+        
+        // 初始化 body-muscles 图表
+        function initBodyMusclesChart(muscleFrequency) {
+            if (bodyMusclesChart) {
+                bodyMusclesChart.destroy();
+                bodyMusclesChart = null;
+            }
             
-            // 计算最高频率用于颜色映射
+            const container = document.getElementById('body-muscles-chart');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            if (typeof BodyMuscles === 'undefined') {
+                container.innerHTML = `
+                    <div style="color: var(--text-muted); font-size: 12px; text-align: center;">
+                        正在加载肌肉图表...
+                    </div>
+                `;
+                return;
+            }
+            
+            const { BodyChart, ViewSide } = BodyMuscles;
+            
+            // 计算最大频率用于强度映射
             const maxFreq = Math.max(...Object.values(muscleFrequency), 1);
             
-            // 肌肉颜色映射配置
-            const defaultMuscleColor = 'rgba(108, 108, 138, 0.4)';
-            const strokeColor = 'rgba(160, 160, 184, 0.6)';
+            // 构建 bodyState
+            const bodyState = {};
             
-            // 获取肌肉颜色
-            function getMuscleFillColor(muscleGroup) {
-                const frequency = muscleFrequency[muscleGroup] || 0;
-                if (frequency === 0) {
-                    return defaultMuscleColor;
+            // 为每个肌肉分组设置强度
+            Object.entries(muscleFrequency).forEach(([muscleGroup, frequency]) => {
+                if (frequency > 0) {
+                    // 计算强度 (0-10)
+                    const intensity = Math.min(10, Math.ceil((frequency / maxFreq) * 10));
+                    
+                    // 获取该分组对应的所有肌肉ID
+                    const muscleIds = getMuscleIdsForGroup(muscleGroup);
+                    muscleIds.forEach(muscleId => {
+                        bodyState[muscleId] = {
+                            intensity: intensity,
+                            selected: true
+                        };
+                    });
                 }
-                
-                const ratio = frequency / maxFreq;
-                
-                if (ratio >= 0.8) {
-                    return `rgba(99, 102, 241, ${0.3 + ratio * 0.5})`;
-                } else if (ratio >= 0.5) {
-                    return `rgba(245, 158, 11, ${0.3 + ratio * 0.5})`;
-                } else {
-                    return `rgba(16, 185, 129, ${0.3 + ratio * 0.5})`;
-                }
-            }
-            
-            // 获取肌肉部位名称映射
-            const muscleNames = {
-                'chest': '胸部',
-                'lats': '背阔肌',
-                'traps': '斜方肌',
-                'lowerBack': '下背',
-                'frontDelts': '前三角肌',
-                'sideDelts': '侧三角肌',
-                'rearDelts': '后三角肌',
-                'triceps': '肱三头肌',
-                'biceps': '肱二头肌',
-                'forearms': '前臂',
-                'abs': '腹肌',
-                'obliques': '腹斜肌',
-                'glutes': '臀部',
-                'quads': '股四头肌',
-                'hamstrings': '腘绳肌',
-                'calves': '小腿'
-            };
-            
-            // 肌肉与项目中肌肉分组的映射
-            const muscleGroupMapping = {
-                'chest': '胸部',
-                'lats': '背部',
-                'traps': '背部',
-                'lowerBack': '背部',
-                'frontDelts': '肩部',
-                'sideDelts': '肩部',
-                'rearDelts': '肩部',
-                'triceps': '肱三头肌',
-                'biceps': '肱二头肌',
-                'forearms': '前臂',
-                'abs': '核心',
-                'obliques': '核心',
-                'glutes': '臀部',
-                'quads': '腿部',
-                'hamstrings': '腿部',
-                'calves': '腿部'
-            };
-            
-            // 创建tooltip元素
-            let tooltip = document.getElementById('muscle-tooltip');
-            if (!tooltip) {
-                tooltip = document.createElement('div');
-                tooltip.id = 'muscle-tooltip';
-                tooltip.className = 'muscle-tooltip';
-                muscleAnatomy.parentElement.appendChild(tooltip);
-            }
-            
-            // 正面视图SVG
-            const frontViewSVG = `
-                <svg viewBox="0 0 300 450" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <style>
-                            .muscle-path { cursor: pointer; transition: all 0.2s ease; }
-                            .muscle-path:hover { filter: brightness(1.15); stroke-width: 2.5; }
-                            .outline-path { fill: none; stroke: rgba(160, 160, 184, 0.3); stroke-width: 1; }
-                        </style>
-                    </defs>
-                    
-                    <path class="outline-path" d="M150 20 C120 20 100 40 100 70 L100 100 C85 100 70 115 70 140 L70 200 C70 220 60 250 60 270 L60 440 L110 440 L110 270 L190 270 L190 440 L240 440 L240 270 C240 250 230 220 230 200 L230 140 C230 115 215 100 200 100 L200 70 C200 40 180 20 150 20 Z" />
-                    
-                    <path id="front-traps-left" class="muscle-path" 
-                          d="M100 70 Q105 50 120 35 L135 40 L115 60 L100 70 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['traps'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="traps" />
-                    
-                    <path id="front-traps-right" class="muscle-path" 
-                          d="M200 70 Q195 50 180 35 L165 40 L185 60 L200 70 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['traps'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="traps" />
-                    
-                    <path id="front-delts-left" class="muscle-path" 
-                          d="M70 140 Q60 120 80 100 L100 105 L100 130 Q85 140 70 140 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['frontDelts'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="frontDelts" />
-                    
-                    <path id="front-delts-right" class="muscle-path" 
-                          d="M230 140 Q240 120 220 100 L200 105 L200 130 Q215 140 230 140 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['frontDelts'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="frontDelts" />
-                    
-                    <path id="chest" class="muscle-path" 
-                          d="M100 105 Q90 120 95 150 L95 165 Q110 175 150 180 Q190 175 205 165 L205 150 Q210 120 200 105 Q175 100 150 100 Q125 100 100 105 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['chest'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="chest" />
-                    
-                    <path id="biceps-left" class="muscle-path" 
-                          d="M70 140 L65 200 Q60 220 70 250 L90 250 Q95 230 95 200 L95 160 Q90 145 70 140 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['biceps'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="biceps" />
-                    
-                    <path id="biceps-right" class="muscle-path" 
-                          d="M230 140 L235 200 Q240 220 230 250 L210 250 Q205 230 205 200 L205 160 Q210 145 230 140 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['biceps'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="biceps" />
-                    
-                    <path id="abs" class="muscle-path" 
-                          d="M95 165 Q90 180 85 210 L85 240 Q90 255 150 260 Q210 255 215 240 L215 210 Q210 180 205 165 Q190 175 150 180 Q110 175 95 165 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['abs'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="abs" />
-                    
-                    <path id="obliques-left" class="muscle-path" 
-                          d="M70 200 L60 250 Q65 265 85 260 L85 240 Q80 220 70 200 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['obliques'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="obliques" />
-                    
-                    <path id="obliques-right" class="muscle-path" 
-                          d="M230 200 L240 250 Q235 265 215 260 L215 240 Q220 220 230 200 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['obliques'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="obliques" />
-                    
-                    <path id="quads-left" class="muscle-path" 
-                          d="M85 260 Q75 270 70 300 L60 440 L110 440 L110 300 Q105 280 85 260 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['quads'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="quads" />
-                    
-                    <path id="quads-right" class="muscle-path" 
-                          d="M215 260 Q225 270 230 300 L240 440 L190 440 L190 300 Q195 280 215 260 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['quads'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="quads" />
-                    
-                    <path id="calves-left" class="muscle-path" 
-                          d="M85 340 Q75 370 70 400 L60 440 L110 440 L110 400 Q105 370 85 340 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['calves'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="calves" />
-                    
-                    <path id="calves-right" class="muscle-path" 
-                          d="M215 340 Q225 370 230 400 L240 440 L190 440 L190 400 Q195 370 215 340 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['calves'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="calves" />
-                    
-                    <path id="forearms-left" class="muscle-path" 
-                          d="M70 250 L65 280 Q60 290 70 300 L90 300 Q95 290 95 280 L95 250 Q90 250 70 250 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['forearms'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="forearms" />
-                    
-                    <path id="forearms-right" class="muscle-path" 
-                          d="M230 250 L235 280 Q240 290 230 300 L210 300 Q205 290 205 280 L205 250 Q210 250 230 250 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['forearms'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="forearms" />
-                </svg>
-            `;
-            
-            // 背面视图SVG
-            const backViewSVG = `
-                <svg viewBox="0 0 300 450" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <style>
-                            .muscle-path { cursor: pointer; transition: all 0.2s ease; }
-                            .muscle-path:hover { filter: brightness(1.15); stroke-width: 2.5; }
-                            .outline-path { fill: none; stroke: rgba(160, 160, 184, 0.3); stroke-width: 1; }
-                        </style>
-                    </defs>
-                    
-                    <path class="outline-path" d="M150 20 C120 20 100 40 100 70 L100 100 C85 100 70 115 70 140 L70 200 C70 220 60 250 60 270 L60 440 L110 440 L110 270 L190 270 L190 440 L240 440 L240 270 C240 250 230 220 230 200 L230 140 C230 115 215 100 200 100 L200 70 C200 40 180 20 150 20 Z" />
-                    
-                    <path id="back-traps" class="muscle-path" 
-                          d="M100 70 Q105 45 130 30 L150 25 L170 30 Q195 45 200 70 Q180 85 150 90 Q120 85 100 70 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['traps'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="traps" />
-                    
-                    <path id="back-delts-left" class="muscle-path" 
-                          d="M100 100 Q85 95 70 100 L70 140 Q85 150 100 150 L100 130 Q95 110 100 100 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['rearDelts'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="rearDelts" />
-                    
-                    <path id="back-delts-right" class="muscle-path" 
-                          d="M200 100 Q215 95 230 100 L230 140 Q215 150 200 150 L200 130 Q205 110 200 100 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['rearDelts'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="rearDelts" />
-                    
-                    <path id="lats" class="muscle-path" 
-                          d="M100 150 Q80 160 70 200 L65 220 Q70 240 85 255 L100 255 Q105 230 110 200 Q115 170 150 170 Q185 170 190 200 Q195 230 200 255 L215 255 Q230 240 235 220 L230 200 Q220 160 200 150 Q175 155 150 160 Q125 155 100 150 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['lats'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="lats" />
-                    
-                    <path id="lowerBack" class="muscle-path" 
-                          d="M100 255 Q90 260 85 270 L100 270 Q110 265 150 270 Q190 265 200 270 L215 270 Q210 260 200 255 Q175 260 150 265 Q125 260 100 255 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['lowerBack'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="lowerBack" />
-                    
-                    <path id="triceps-back-left" class="muscle-path" 
-                          d="M70 140 L65 200 Q60 220 70 250 L90 250 Q95 230 95 200 L95 160 Q90 145 70 140 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['triceps'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="triceps" />
-                    
-                    <path id="triceps-back-right" class="muscle-path" 
-                          d="M230 140 L235 200 Q240 220 230 250 L210 250 Q205 230 205 200 L205 160 Q210 145 230 140 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['triceps'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="triceps" />
-                    
-                    <path id="glutes" class="muscle-path" 
-                          d="M100 270 Q90 280 90 300 L110 300 Q120 290 150 295 Q180 290 190 300 L210 300 Q210 280 200 270 Q175 275 150 280 Q125 275 100 270 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['glutes'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="glutes" />
-                    
-                    <path id="hamstrings-left" class="muscle-path" 
-                          d="M110 300 Q100 310 95 340 L85 440 L110 440 L110 340 Q110 320 110 300 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['hamstrings'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="hamstrings" />
-                    
-                    <path id="hamstrings-right" class="muscle-path" 
-                          d="M190 300 Q200 310 205 340 L215 440 L190 440 L190 340 Q190 320 190 300 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['hamstrings'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="hamstrings" />
-                    
-                    <path id="calves-back-left" class="muscle-path" 
-                          d="M110 340 Q95 380 90 410 L85 440 L110 440 L110 410 Q110 380 110 340 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['calves'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="calves" />
-                    
-                    <path id="calves-back-right" class="muscle-path" 
-                          d="M190 340 Q205 380 210 410 L215 440 L190 440 L190 410 Q190 380 190 340 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['calves'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="calves" />
-                    
-                    <path id="forearms-back-left" class="muscle-path" 
-                          d="M70 250 L65 280 Q60 290 70 300 L90 300 Q95 290 95 280 L95 250 Q90 250 70 250 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['forearms'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="forearms" />
-                    
-                    <path id="forearms-back-right" class="muscle-path" 
-                          d="M230 250 L235 280 Q240 290 230 300 L210 300 Q205 290 205 280 L205 250 Q210 250 230 250 Z"
-                          fill="${getMuscleFillColor(muscleGroupMapping['forearms'])}"
-                          stroke="${strokeColor}"
-                          data-muscle="forearms" />
-                </svg>
-            `;
-            
-            // 当前视图
-            let currentView = 'front';
-            
-            // 渲染视图
-            function renderView(view) {
-                currentView = view;
-                muscleAnatomy.innerHTML = view === 'front' ? frontViewSVG : backViewSVG;
-                
-                // 添加鼠标事件
-                const musclePaths = muscleAnatomy.querySelectorAll('.muscle-path');
-                musclePaths.forEach(path => {
-                    path.addEventListener('mouseenter', (e) => {
-                        const muscleId = e.target.dataset.muscle;
-                        const muscleGroup = muscleGroupMapping[muscleId] || muscleId;
-                        const frequency = muscleFrequency[muscleGroup] || 0;
-                        const muscleName = muscleNames[muscleId] || muscleGroup;
-                        
-                        tooltip.innerHTML = `
-                            <div class="muscle-name">${muscleName}</div>
-                            <div class="muscle-frequency">训练次数: ${frequency}</div>
-                        `;
-                        tooltip.classList.add('show');
-                    });
-                    
-                    path.addEventListener('mousemove', (e) => {
-                        const rect = muscleAnatomy.getBoundingClientRect();
-                        tooltip.style.left = `${e.clientX - rect.left + 10}px`;
-                        tooltip.style.top = `${e.clientY - rect.top + 10}px`;
-                    });
-                    
-                    path.addEventListener('mouseleave', () => {
-                        tooltip.classList.remove('show');
-                    });
-                });
-            }
-            
-            // 添加视图切换按钮事件
-            document.querySelectorAll('.muscle-view-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.muscle-view-btn').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    renderView(btn.dataset.view);
-                });
             });
             
-            // 初始渲染正面视图
-            renderView('front');
+            // 创建图表
+            bodyMusclesChart = new BodyChart(container, {
+                view: ViewSide.FRONT,
+                bodyState: bodyState,
+                onMuscleHover: (muscleId) => {
+                    updateMuscleInfo(muscleId, muscleFrequency);
+                },
+                onMuscleClick: (muscleId, muscleName) => {
+                },
+                enableTransitions: true,
+                showViewLabel: false
+            });
+            
+            // 添加视图切换按钮事件
+            document.querySelectorAll('.body-view-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.body-view-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const view = btn.dataset.view === 'FRONT' ? ViewSide.FRONT : ViewSide.BACK;
+                    if (bodyMusclesChart) {
+                        bodyMusclesChart.update({ view: view });
+                    }
+                });
+            });
+        }
+        
+        // 更新肌肉信息显示
+        function updateMuscleInfo(muscleId, muscleFrequency) {
+            const infoContainer = document.getElementById('body-muscles-info');
+            if (!infoContainer) return;
+            
+            if (!muscleId) {
+                infoContainer.innerHTML = `
+                    <div class="muscle-info-name">鼠标悬停查看肌肉详情</div>
+                    <div class="muscle-info-stats">点击视图按钮切换前后视图</div>
+                `;
+                return;
+            }
+            
+            // 提取肌肉分组
+            let muscleBaseName = muscleId.replace(/-left$/, '').replace(/-right$/, '');
+            const muscleName = muscleChineseNames[muscleBaseName] || muscleBaseName;
+            
+            // 查找对应的肌肉分组
+            let muscleGroup = null;
+            for (const [group, ids] of Object.entries({
+                '胸部': getMuscleIdsForGroup('胸部'),
+                '背部': getMuscleIdsForGroup('背部'),
+                '肩部': getMuscleIdsForGroup('肩部'),
+                '肱二头肌': getMuscleIdsForGroup('肱二头肌'),
+                '肱三头肌': getMuscleIdsForGroup('肱三头肌'),
+                '腿部': getMuscleIdsForGroup('腿部'),
+                '臀部': getMuscleIdsForGroup('臀部'),
+                '核心': getMuscleIdsForGroup('核心'),
+                '前臂': getMuscleIdsForGroup('前臂')
+            })) {
+                if (ids.includes(muscleId)) {
+                    muscleGroup = group;
+                    break;
+                }
+            }
+            
+            const frequency = muscleGroup ? (muscleFrequency[muscleGroup] || 0) : 0;
+            
+            infoContainer.innerHTML = `
+                <div class="muscle-info-name">${muscleName}</div>
+                <div class="muscle-info-stats">
+                    ${muscleGroup ? `部位: ${muscleGroup} | 训练次数: ${frequency}` : '训练次数: 0'}
+                </div>
+            `;
+        }
+        
+        // 更新 body-muscles 图表状态
+        function updateBodyMusclesChart(muscleFrequency) {
+            if (!bodyMusclesChart) {
+                initBodyMusclesChart(muscleFrequency);
+                return;
+            }
+            
+            // 计算最大频率用于强度映射
+            const maxFreq = Math.max(...Object.values(muscleFrequency), 1);
+            
+            // 构建 bodyState
+            const bodyState = {};
+            
+            // 为每个肌肉分组设置强度
+            Object.entries(muscleFrequency).forEach(([muscleGroup, frequency]) => {
+                if (frequency > 0) {
+                    // 计算强度 (0-10)
+                    const intensity = Math.min(10, Math.ceil((frequency / maxFreq) * 10));
+                    
+                    // 获取该分组对应的所有肌肉ID
+                    const muscleIds = getMuscleIdsForGroup(muscleGroup);
+                    muscleIds.forEach(muscleId => {
+                        bodyState[muscleId] = {
+                            intensity: intensity,
+                            selected: true
+                        };
+                    });
+                }
+            });
+            
+            bodyMusclesChart.update({ bodyState: bodyState });
         }
         
         // 显示新纪录提示
