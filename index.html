@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeakPulse - 健身训练助手</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #252542;
+            --bg-card: #1e1e3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b8;
+            --text-muted: #6c6c8a;
+            --accent-primary: #6366f1;
+            --accent-secondary: #818cf8;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --border-color: #2d2d4a;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 80px;
+        }
+
+        .page {
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes bounceCheck {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .date-display {
+            color: var(--accent-secondary);
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .workout-list, .exercise-list, .history-workout-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .workout-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .workout-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-primary);
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .workout-card:hover::before,
+        .workout-card:active::before {
+            opacity: 1;
+        }
+
+        .workout-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .workout-card.long-press {
+            animation: shake 0.5s ease;
+            border-color: var(--accent-danger);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .workout-card.completed {
+            opacity: 0.7;
+        }
+
+        .workout-card.completed::before {
+            background: var(--accent-success);
+        }
+
+        .workout-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .workout-name {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .workout-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: var(--bg-tertiary);
+        }
+
+        .workout-checkbox:hover {
+            border-color: var(--accent-secondary);
+        }
+
+        .workout-checkbox.checked {
+            background: var(--accent-success);
+            border-color: var(--accent-success);
+            animation: bounceCheck 0.4s ease;
+        }
+
+        .workout-checkbox svg {
+            width: 16px;
+            height: 16px;
+            stroke-width: 3;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .workout-checkbox.checked svg {
+            opacity: 1;
+        }
+
+        .workout-muscle {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--accent-secondary);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .workout-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .stat-value.completed {
+            color: var(--accent-success);
+        }
+
+        .progress-container {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            z-index: 10;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .progress-percentage {
+            font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent-secondary);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 10px;
+            transition: width var(--transition-normal);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-muted);
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .nav-item.active {
+            color: var(--accent-secondary);
+        }
+
+        .nav-item.active i {
+            filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.5));
+        }
+
+        .nav-item i {
+            width: 24px;
+            height: 24px;
+            transition: all var(--transition-fast);
+        }
+
+        .nav-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .week-planner {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .week-days {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .week-days::-webkit-scrollbar {
+            display: none;
+        }
+
+        .day-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 60px;
+            height: 70px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            padding: 8px;
+            flex: 1;
+        }
+
+        .day-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-primary);
+        }
+
+        .day-btn.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(129, 140, 248, 0.1));
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+        }
+
+        .day-btn .day-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .day-btn .day-number {
+            font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .day-btn.active .day-name {
+            color: var(--accent-secondary);
+        }
+
+        .day-btn.active .day-number {
+            color: var(--accent-secondary);
+        }
+
+        .day-workout-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .day-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .add-exercise-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .add-exercise-btn:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-1px);
+        }
+
+        .add-exercise-btn i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .month-calendar {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-month {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .calendar-nav button {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        .calendar-nav button:hover {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .weekday-label {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            padding: 8px 0;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 60px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(129, 140, 248, 0.1));
+            border-color: var(--accent-primary);
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .calendar-day.other-month:hover {
+            border-color: var(--border-color);
+        }
+
+        .calendar-day-number {
+            font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .calendar-day-muscles {
+            font-size: 9px;
+            color: var(--accent-secondary);
+            text-align: center;
+            max-width: 50px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .calendar-day.workout-1 {
+            border-color: var(--accent-success);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.2);
+        }
+
+        .calendar-day.workout-2 {
+            border-color: var(--accent-warning);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+        }
+
+        .calendar-day.workout-3 {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .history-detail {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .history-date {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .history-muscles {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--accent-secondary);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .stats-container {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all var(--transition-fast);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .stat-icon i {
+            width: 24px;
+            height: 24px;
+            color: var(--accent-secondary);
+        }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-card .stat-value {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .muscle-stats-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stats-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .muscle-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .muscle-stat-card {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-fast);
+        }
+
+        .muscle-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .muscle-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+
+        .muscle-frequency-bar {
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .muscle-frequency-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width var(--transition-normal);
+        }
+
+        .muscle-frequency-fill.freq-1 {
+            background: linear-gradient(90deg, var(--accent-success), #34d399);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+
+        .muscle-frequency-fill.freq-2 {
+            background: linear-gradient(90deg, var(--accent-warning), #fbbf24);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+
+        .muscle-frequency-fill.freq-3 {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
+        }
+
+        .muscle-frequency-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .muscle-frequency-count {
+            font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            padding: 24px;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform var(--transition-normal);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-secondary);
+        }
+
+        .modal-close:hover {
+            background: var(--accent-danger);
+            color: white;
+            border-color: var(--accent-danger);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: all var(--transition-fast);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-top: 8px;
+        }
+
+        .submit-btn:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-1px);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .cancel-btn, .delete-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .cancel-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .cancel-btn:hover {
+            background: var(--border-color);
+        }
+
+        .delete-btn {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #f87171;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .app-container {
+                max-width: 100%;
+            }
+            
+            .stats-summary {
+                grid-template-columns: 1fr;
+            }
+            
+            .muscle-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 主应用容器 -->
+    <div class="app-container">
+        <!-- 页面1：今日训练 -->
+        <div class="page" id="today-page">
+            <div class="page-header">
+                <h1 class="page-title">今日训练</h1>
+                <p class="date-display" id="today-date"></p>
+            </div>
+            
+            <div class="today-workout-container">
+                <div class="workout-list" id="today-workout-list">
+                    <!-- 今日训练动作列表将通过JS动态生成 -->
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span class="progress-label">今日完成进度</span>
+                    <span class="progress-percentage" id="today-progress">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="today-progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页面2：训练计划 -->
+        <div class="page" id="plan-page" style="display: none;">
+            <div class="page-header">
+                <h1 class="page-title">训练计划</h1>
+                <p class="subtitle">按周次规划你的训练</p>
+            </div>
+            
+            <div class="week-planner">
+                <div class="week-days" id="week-days">
+                    <!-- 周几按钮将通过JS动态生成 -->
+                </div>
+                
+                <div class="day-workout-container" id="day-workout-container">
+                    <div class="day-header">
+                        <h2 class="day-title" id="selected-day-title">周一</h2>
+                        <button class="add-exercise-btn" id="add-exercise-btn">
+                            <i data-lucide="plus"></i>
+                            <span>添加动作</span>
+                        </button>
+                    </div>
+                    
+                    <div class="exercise-list" id="day-exercise-list">
+                        <!-- 当天动作列表将通过JS动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页面3：训练记录 -->
+        <div class="page" id="history-page" style="display: none;">
+            <div class="page-header">
+                <h1 class="page-title">训练记录</h1>
+                <p class="subtitle">查看你的训练历史</p>
+            </div>
+            
+            <div class="month-calendar" id="month-calendar">
+                <!-- 日历将通过JS动态生成 -->
+            </div>
+            
+            <div class="history-detail" id="history-detail" style="display: none;">
+                <div class="history-header">
+                    <h2 class="history-date" id="history-date-detail"></h2>
+                    <span class="history-muscles" id="history-muscles-detail"></span>
+                </div>
+                <div class="history-workout-list" id="history-workout-list">
+                    <!-- 历史训练详情将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 页面4：数据统计 -->
+        <div class="page" id="stats-page" style="display: none;">
+            <div class="page-header">
+                <h1 class="page-title">数据统计</h1>
+                <p class="subtitle">查看你的训练数据</p>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stats-summary">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(99, 102, 241, 0.2);">
+                            <i data-lucide="dumbbell"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-workouts">0</span>
+                            <span class="stat-label">总训练次数</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.2);">
+                            <i data-lucide="calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="this-week-workouts">0</span>
+                            <span class="stat-label">本周训练</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.2);">
+                            <i data-lucide="activity"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-exercises">0</span>
+                            <span class="stat-label">动作总数</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="muscle-stats-container">
+                    <h3 class="stats-section-title">肌肉训练频率</h3>
+                    <div class="muscle-stats" id="muscle-stats">
+                        <!-- 肌肉训练频率将通过JS动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航栏 -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-page="today">
+                <i data-lucide="home"></i>
+                <span>今日</span>
+            </div>
+            <div class="nav-item" data-page="plan">
+                <i data-lucide="calendar"></i>
+                <span>计划</span>
+            </div>
+            <div class="nav-item" data-page="history">
+                <i data-lucide="clock"></i>
+                <span>记录</span>
+            </div>
+            <div class="nav-item" data-page="stats">
+                <i data-lucide="bar-chart-2"></i>
+                <span>统计</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- 添加动作弹窗 -->
+    <div class="modal" id="add-exercise-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加动作</h3>
+                <button class="modal-close" id="close-add-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="add-exercise-form">
+                <div class="form-group">
+                    <label for="exercise-name">动作名称</label>
+                    <input type="text" id="exercise-name" placeholder="例如：卧推" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exercise-sets">目标组数</label>
+                        <input type="number" id="exercise-sets" placeholder="3" min="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exercise-reps">目标次数</label>
+                        <input type="number" id="exercise-reps" placeholder="10" min="1" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="exercise-weight">目标重量 (kg)</label>
+                    <input type="number" id="exercise-weight" placeholder="20" min="0" step="0.5">
+                </div>
+                
+                <div class="form-group">
+                    <label for="exercise-muscle">训练部位</label>
+                    <select id="exercise-muscle" required>
+                        <option value="">选择部位</option>
+                        <option value="胸部">胸部</option>
+                        <option value="背部">背部</option>
+                        <option value="肩部">肩部</option>
+                        <option value="肱二头肌">肱二头肌</option>
+                        <option value="肱三头肌">肱三头肌</option>
+                        <option value="腿部">腿部</option>
+                        <option value="臀部">臀部</option>
+                        <option value="核心">核心</option>
+                        <option value="全身">全身</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="submit-btn">添加动作</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 确认删除弹窗 -->
+    <div class="modal" id="delete-confirm-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>确认删除</h3>
+                <button class="modal-close" id="close-delete-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <p>确定要删除这个动作吗？此操作无法撤销。</p>
+            
+            <div class="modal-actions">
+                <button class="cancel-btn" id="cancel-delete-btn">取消</button>
+                <button class="delete-btn" id="confirm-delete-btn">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let workoutPlans = {
+            0: [], // 周一
+            1: [], // 周二
+            2: [], // 周三
+            3: [], // 周四
+            4: [], // 周五
+            5: [], // 周六
+            6: []  // 周日
+        };
+
+        let workoutHistory = {};
+        let currentSelectedDay = 0; // 周一
+        let currentDate = new Date();
+        let currentHistoryMonth = new Date();
+        let exerciseToDelete = null;
+        let deleteType = null; // 'today' or 'plan'
+
+        // 初始化示例数据
+        function initializeSampleData() {
+            // 检查是否已有数据
+            const savedPlans = localStorage.getItem('workoutPlans');
+            const savedHistory = localStorage.getItem('workoutHistory');
+            
+            if (savedPlans && savedHistory) {
+                workoutPlans = JSON.parse(savedPlans);
+                workoutHistory = JSON.parse(savedHistory);
+                return;
+            }
+            
+            // 添加示例计划数据
+            workoutPlans[0] = [
+                { id: 1, name: '杠铃卧推', sets: 4, reps: 8, weight: 60, muscle: '胸部' },
+                { id: 2, name: '上斜哑铃飞鸟', sets: 3, reps: 12, weight: 12, muscle: '胸部' },
+                { id: 3, name: '三头下压', sets: 3, reps: 12, weight: 20, muscle: '肱三头肌' }
+            ];
+            
+            workoutPlans[2] = [
+                { id: 4, name: '引体向上', sets: 4, reps: 8, weight: 0, muscle: '背部' },
+                { id: 5, name: '杠铃划船', sets: 4, reps: 10, weight: 50, muscle: '背部' },
+                { id: 6, name: '二头弯举', sets: 3, reps: 12, weight: 15, muscle: '肱二头肌' }
+            ];
+            
+            workoutPlans[4] = [
+                { id: 7, name: '深蹲', sets: 4, reps: 10, weight: 80, muscle: '腿部' },
+                { id: 8, name: '硬拉', sets: 4, reps: 8, weight: 100, muscle: '腿部' },
+                { id: 9, name: '腿举', sets: 3, reps: 15, weight: 120, muscle: '腿部' }
+            ];
+            
+            // 添加示例历史数据
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            const twoDaysAgo = new Date(today);
+            twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+            
+            workoutHistory[formatDateKey(yesterday)] = {
+                exercises: [
+                    { id: 10, name: '杠铃卧推', sets: 4, reps: 8, weight: 60, muscle: '胸部', completed: true },
+                    { id: 11, name: '上斜哑铃飞鸟', sets: 3, reps: 12, weight: 12, muscle: '胸部', completed: true }
+                ],
+                muscles: ['胸部']
+            };
+            
+            workoutHistory[formatDateKey(twoDaysAgo)] = {
+                exercises: [
+                    { id: 12, name: '引体向上', sets: 4, reps: 8, weight: 0, muscle: '背部', completed: true },
+                    { id: 13, name: '杠铃划船', sets: 4, reps: 10, weight: 50, muscle: '背部', completed: true },
+                    { id: 14, name: '二头弯举', sets: 3, reps: 12, weight: 15, muscle: '肱二头肌', completed: false }
+                ],
+                muscles: ['背部', '肱二头肌']
+            };
+            
+            saveData();
+        }
+
+        // 保存数据到localStorage
+        function saveData() {
+            localStorage.setItem('workoutPlans', JSON.stringify(workoutPlans));
+            localStorage.setItem('workoutHistory', JSON.stringify(workoutHistory));
+        }
+
+        // 格式化日期为YYYY-MM-DD
+        function formatDateKey(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 格式化日期显示
+        function formatDateDisplay(date) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            return date.toLocaleDateString('zh-CN', options);
+        }
+
+        // 初始化应用
+        function initApp() {
+            // 初始化Lucide图标
+            lucide.createIcons();
+            
+            // 初始化示例数据
+            initializeSampleData();
+            
+            // 初始化页面
+            initNavigation();
+            initTodayPage();
+            initPlanPage();
+            initHistoryPage();
+            initStatsPage();
+            initModals();
+        }
+
+        // 初始化导航
+        function initNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    // 移除所有active状态
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    // 添加当前active状态
+                    item.classList.add('active');
+                    
+                    // 切换页面
+                    const pageName = item.dataset.page;
+                    switchPage(pageName);
+                });
+            });
+        }
+
+        // 切换页面
+        function switchPage(pageName) {
+            const pages = {
+                'today': 'today-page',
+                'plan': 'plan-page',
+                'history': 'history-page',
+                'stats': 'stats-page'
+            };
+            
+            // 隐藏所有页面
+            Object.values(pages).forEach(pageId => {
+                const page = document.getElementById(pageId);
+                page.style.display = 'none';
+                page.style.animation = 'none';
+            });
+            
+            // 显示目标页面
+            const targetPage = document.getElementById(pages[pageName]);
+            targetPage.style.display = 'block';
+            targetPage.style.animation = 'fadeIn 0.3s ease';
+            
+            // 刷新对应页面数据
+            if (pageName === 'today') {
+                renderTodayWorkout();
+            } else if (pageName === 'plan') {
+                renderWeekDays();
+                renderDayWorkout();
+            } else if (pageName === 'history') {
+                renderCalendar();
+            } else if (pageName === 'stats') {
+                renderStats();
+            }
+            
+            // 重新初始化Lucide图标
+            setTimeout(() => lucide.createIcons(), 100);
+        }
+
+        // 初始化今日训练页面
+        function initTodayPage() {
+            // 显示今日日期
+            const dateDisplay = document.getElementById('today-date');
+            dateDisplay.textContent = formatDateDisplay(currentDate);
+            
+            // 渲染今日训练
+            renderTodayWorkout();
+        }
+
+        // 渲染今日训练
+        function renderTodayWorkout() {
+            const workoutList = document.getElementById('today-workout-list');
+            const todayKey = formatDateKey(currentDate);
+            const dayOfWeek = currentDate.getDay();
+            const planDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // 转换为0=周一, 6=周日
+            
+            let exercises = [];
+            
+            // 优先从历史记录获取（包含完成状态）
+            if (workoutHistory[todayKey]) {
+                exercises = workoutHistory[todayKey].exercises;
+            } else {
+                // 从计划获取
+                const planExercises = workoutPlans[planDay] || [];
+                exercises = planExercises.map(ex => ({
+                    ...ex,
+                    completed: false
+                }));
+            }
+            
+            if (exercises.length === 0) {
+                workoutList.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="dumbbell"></i>
+                        <p>今天还没有安排训练计划</p>
+                        <p style="margin-top: 8px; font-size: 12px;">去"计划"页面添加训练动作吧</p>
+                    </div>
+                `;
+                updateProgress(0, 0);
+                return;
+            }
+            
+            workoutList.innerHTML = exercises.map((exercise, index) => `
+                <div class="workout-card ${exercise.completed ? 'completed' : ''}" data-index="${index}">
+                    <div class="workout-header">
+                        <div class="workout-name">
+                            <div class="workout-checkbox ${exercise.completed ? 'checked' : ''}" data-action="toggle">
+                                <i data-lucide="check"></i>
+                            </div>
+                            <span>${exercise.name}</span>
+                        </div>
+                        <span class="workout-muscle">${exercise.muscle}</span>
+                    </div>
+                    <div class="workout-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">组数</span>
+                            <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.sets}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">次数</span>
+                            <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.reps}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">重量</span>
+                            <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.weight}kg</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 添加事件监听
+            const cards = workoutList.querySelectorAll('.workout-card');
+            cards.forEach(card => {
+                const index = parseInt(card.dataset.index);
+                
+                // 点击勾选框切换状态
+                const checkbox = card.querySelector('.workout-checkbox');
+                checkbox.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleTodayExercise(index);
+                });
+                
+                // 长按删除
+                setupLongPress(card, () => {
+                    exerciseToDelete = { day: planDay, index: index, source: 'today' };
+                    deleteType = 'today';
+                    showModal('delete-confirm-modal');
+                });
+            });
+            
+            // 更新进度
+            const completedCount = exercises.filter(e => e.completed).length;
+            updateProgress(completedCount, exercises.length);
+            
+            // 重新初始化Lucide图标
+            lucide.createIcons();
+        }
+
+        // 切换今日训练动作完成状态
+        function toggleTodayExercise(index) {
+            const todayKey = formatDateKey(currentDate);
+            const dayOfWeek = currentDate.getDay();
+            const planDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            
+            // 如果今日没有历史记录，创建一个
+            if (!workoutHistory[todayKey]) {
+                const planExercises = workoutPlans[planDay] || [];
+                workoutHistory[todayKey] = {
+                    exercises: planExercises.map(ex => ({ ...ex, completed: false })),
+                    muscles: [...new Set(planExercises.map(ex => ex.muscle))]
+                };
+            }
+            
+            // 切换完成状态
+            workoutHistory[todayKey].exercises[index].completed = !workoutHistory[todayKey].exercises[index].completed;
+            
+            // 保存数据
+            saveData();
+            
+            // 重新渲染
+            renderTodayWorkout();
+        }
+
+        // 更新进度条
+        function updateProgress(completed, total) {
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            const percentageDisplay = document.getElementById('today-progress');
+            const progressFill = document.getElementById('today-progress-fill');
+            
+            percentageDisplay.textContent = `${percentage}%`;
+            progressFill.style.width = `${percentage}%`;
+        }
+
+        // 初始化计划页面
+        function initPlanPage() {
+            renderWeekDays();
+            renderDayWorkout();
+            
+            // 添加动作按钮
+            document.getElementById('add-exercise-btn').addEventListener('click', () => {
+                showModal('add-exercise-modal');
+            });
+        }
+
+        // 渲染周几按钮
+        function renderWeekDays() {
+            const weekDaysContainer = document.getElementById('week-days');
+            const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            
+            // 获取本周日期
+            const today = new Date();
+            const currentDay = today.getDay();
+            const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay;
+            const monday = new Date(today);
+            monday.setDate(today.getDate() + mondayOffset);
+            
+            weekDaysContainer.innerHTML = dayNames.map((name, index) => {
+                const date = new Date(monday);
+                date.setDate(monday.getDate() + index);
+                const isActive = index === currentSelectedDay;
+                const isToday = date.toDateString() === today.toDateString();
+                
+                return `
+                    <div class="day-btn ${isActive ? 'active' : ''} ${isToday ? 'today' : ''}" data-day="${index}">
+                        <span class="day-name">${name}</span>
+                        <span class="day-number mono">${date.getDate()}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            // 添加点击事件
+            const dayBtns = weekDaysContainer.querySelectorAll('.day-btn');
+            dayBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentSelectedDay = parseInt(btn.dataset.day);
+                    renderWeekDays();
+                    renderDayWorkout();
+                });
+            });
+        }
+
+        // 渲染当天训练计划
+        function renderDayWorkout() {
+            const dayTitle = document.getElementById('selected-day-title');
+            const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            dayTitle.textContent = dayNames[currentSelectedDay];
+            
+            const exerciseList = document.getElementById('day-exercise-list');
+            const exercises = workoutPlans[currentSelectedDay] || [];
+            
+            if (exercises.length === 0) {
+                exerciseList.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="calendar-plus"></i>
+                        <p>还没有安排训练动作</p>
+                        <p style="margin-top: 8px; font-size: 12px;">点击上方按钮添加动作</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+            
+            exerciseList.innerHTML = exercises.map((exercise, index) => `
+                <div class="workout-card" data-index="${index}">
+                    <div class="workout-header">
+                        <div class="workout-name">
+                            <span>${exercise.name}</span>
+                        </div>
+                        <span class="workout-muscle">${exercise.muscle}</span>
+                    </div>
+                    <div class="workout-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">目标组数</span>
+                            <span class="stat-value mono">${exercise.sets}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">目标次数</span>
+                            <span class="stat-value mono">${exercise.reps}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">目标重量</span>
+                            <span class="stat-value mono">${exercise.weight}kg</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 添加长按删除事件
+            const cards = exerciseList.querySelectorAll('.workout-card');
+            cards.forEach(card => {
+                const index = parseInt(card.dataset.index);
+                setupLongPress(card, () => {
+                    exerciseToDelete = { day: currentSelectedDay, index: index, source: 'plan' };
+                    deleteType = 'plan';
+                    showModal('delete-confirm-modal');
+                });
+            });
+            
+            lucide.createIcons();
+        }
+
+        // 初始化历史记录页面
+        function initHistoryPage() {
+            renderCalendar();
+            
+            // 月份导航
+            document.querySelector('.calendar-nav button:first-child')?.addEventListener('click', () => {
+                currentHistoryMonth.setMonth(currentHistoryMonth.getMonth() - 1);
+                renderCalendar();
+            });
+            
+            document.querySelector('.calendar-nav button:last-child')?.addEventListener('click', () => {
+                currentHistoryMonth.setMonth(currentHistoryMonth.getMonth() + 1);
+                renderCalendar();
+            });
+        }
+
+        // 渲染日历
+        function renderCalendar() {
+            const calendarContainer = document.getElementById('month-calendar');
+            const today = new Date();
+            
+            // 显示月份
+            const monthNames = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+            const monthDisplay = `${currentHistoryMonth.getFullYear()}年 ${monthNames[currentHistoryMonth.getMonth()]}`;
+            
+            // 计算当月第一天和最后一天
+            const firstDay = new Date(currentHistoryMonth.getFullYear(), currentHistoryMonth.getMonth(), 1);
+            const lastDay = new Date(currentHistoryMonth.getFullYear(), currentHistoryMonth.getMonth() + 1, 0);
+            const firstDayWeekday = firstDay.getDay(); // 0=周日, 1=周一
+            const adjustedFirstDay = firstDayWeekday === 0 ? 6 : firstDayWeekday - 1; // 调整为0=周一
+            
+            // 生成日期
+            const days = [];
+            
+            // 上个月的日期
+            const prevMonthLastDay = new Date(currentHistoryMonth.getFullYear(), currentHistoryMonth.getMonth(), 0).getDate();
+            for (let i = adjustedFirstDay - 1; i >= 0; i--) {
+                days.push({
+                    date: prevMonthLastDay - i,
+                    isOtherMonth: true,
+                    dateObj: null
+                });
+            }
+            
+            // 当月的日期
+            for (let i = 1; i <= lastDay.getDate(); i++) {
+                const dateObj = new Date(currentHistoryMonth.getFullYear(), currentHistoryMonth.getMonth(), i);
+                const dateKey = formatDateKey(dateObj);
+                const isToday = dateObj.toDateString() === today.toDateString();
+                const hasHistory = workoutHistory[dateKey];
+                
+                let workoutLevel = 0;
+                if (hasHistory) {
+                    const completedCount = workoutHistory[dateKey].exercises.filter(e => e.completed).length;
+                    const totalCount = workoutHistory[dateKey].exercises.length;
+                    const completionRate = totalCount > 0 ? completedCount / totalCount : 0;
+                    
+                    if (completionRate >= 0.8) workoutLevel = 3;
+                    else if (completionRate >= 0.5) workoutLevel = 2;
+                    else if (completionRate > 0) workoutLevel = 1;
+                }
+                
+                days.push({
+                    date: i,
+                    isOtherMonth: false,
+                    isToday: isToday,
+                    dateObj: dateObj,
+                    hasHistory: hasHistory,
+                    workoutLevel: workoutLevel,
+                    muscles: hasHistory ? workoutHistory[dateKey].muscles : []
+                });
+            }
+            
+            // 补全网格
+            const remainingDays = 7 - (days.length % 7);
+            if (remainingDays < 7) {
+                for (let i = 1; i <= remainingDays; i++) {
+                    days.push({
+                        date: i,
+                        isOtherMonth: true,
+                        dateObj: null
+                    });
+                }
+            }
+            
+            calendarContainer.innerHTML = `
+                <div class="calendar-header">
+                    <span class="calendar-month">${monthDisplay}</span>
+                    <div class="calendar-nav">
+                        <button><i data-lucide="chevron-left"></i></button>
+                        <button><i data-lucide="chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="calendar-weekdays">
+                    <div class="weekday-label">周一</div>
+                    <div class="weekday-label">周二</div>
+                    <div class="weekday-label">周三</div>
+                    <div class="weekday-label">周四</div>
+                    <div class="weekday-label">周五</div>
+                    <div class="weekday-label">周六</div>
+                    <div class="weekday-label">周日</div>
+                </div>
+                <div class="calendar-days">
+                    ${days.map(day => `
+                        <div class="calendar-day ${day.isOtherMonth ? 'other-month' : ''} ${day.isToday ? 'today' : ''} ${day.workoutLevel > 0 ? `workout-${day.workoutLevel}` : ''}" 
+                             data-date="${day.dateObj ? formatDateKey(day.dateObj) : ''}">
+                            <span class="calendar-day-number mono">${day.date}</span>
+                            ${day.hasHistory && day.muscles.length > 0 ? `
+                                <span class="calendar-day-muscles">${day.muscles.slice(0, 2).join('、')}</span>
+                            ` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            // 添加日期点击事件
+            const calendarDays = calendarContainer.querySelectorAll('.calendar-day:not(.other-month)');
+            calendarDays.forEach(dayEl => {
+                dayEl.addEventListener('click', () => {
+                    const dateKey = dayEl.dataset.date;
+                    if (workoutHistory[dateKey]) {
+                        showHistoryDetail(dateKey);
+                    }
+                });
+            });
+            
+            // 重新绑定导航按钮事件
+            const navButtons = calendarContainer.querySelectorAll('.calendar-nav button');
+            if (navButtons[0]) {
+                navButtons[0].addEventListener('click', () => {
+                    currentHistoryMonth.setMonth(currentHistoryMonth.getMonth() - 1);
+                    renderCalendar();
+                });
+            }
+            if (navButtons[1]) {
+                navButtons[1].addEventListener('click', () => {
+                    currentHistoryMonth.setMonth(currentHistoryMonth.getMonth() + 1);
+                    renderCalendar();
+                });
+            }
+            
+            lucide.createIcons();
+        }
+
+        // 显示历史详情
+        function showHistoryDetail(dateKey) {
+            const historyDetail = document.getElementById('history-detail');
+            const history = workoutHistory[dateKey];
+            
+            if (!history) return;
+            
+            const dateObj = new Date(dateKey.replace(/-/g, '/'));
+            document.getElementById('history-date-detail').textContent = formatDateDisplay(dateObj);
+            document.getElementById('history-muscles-detail').textContent = history.muscles.join('、');
+            
+            const workoutList = document.getElementById('history-workout-list');
+            workoutList.innerHTML = history.exercises.map(exercise => `
+                <div class="workout-card ${exercise.completed ? 'completed' : ''}">
+                    <div class="workout-header">
+                        <div class="workout-name">
+                            <div class="workout-checkbox ${exercise.completed ? 'checked' : ''}">
+                                <i data-lucide="check"></i>
+                            </div>
+                            <span>${exercise.name}</span>
+                        </div>
+                        <span class="workout-muscle">${exercise.muscle}</span>
+                    </div>
+                    <div class="workout-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">组数</span>
+                            <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.sets}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">次数</span>
+                            <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.reps}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">重量</span>
+                            <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.weight}kg</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            historyDetail.style.display = 'block';
+            historyDetail.scrollIntoView({ behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // 初始化统计页面
+        function initStatsPage() {
+            renderStats();
+        }
+
+        // 渲染统计数据
+        function renderStats() {
+            const muscleGroups = ['胸部', '背部', '肩部', '肱二头肌', '肱三头肌', '腿部', '臀部', '核心', '全身'];
+            
+            // 计算统计数据
+            let totalWorkouts = 0;
+            let thisWeekWorkouts = 0;
+            let totalExercises = 0;
+            const muscleFrequency = {};
+            
+            muscleGroups.forEach(muscle => {
+                muscleFrequency[muscle] = 0;
+            });
+            
+            // 获取本周的开始和结束日期
+            const today = new Date();
+            const currentDay = today.getDay();
+            const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay;
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() + mondayOffset);
+            weekStart.setHours(0, 0, 0, 0);
+            
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekStart.getDate() + 6);
+            weekEnd.setHours(23, 59, 59, 999);
+            
+            // 遍历历史记录
+            Object.keys(workoutHistory).forEach(dateKey => {
+                const history = workoutHistory[dateKey];
+                const dateObj = new Date(dateKey.replace(/-/g, '/'));
+                
+                // 总训练次数（至少完成一个动作）
+                const completedCount = history.exercises.filter(e => e.completed).length;
+                if (completedCount > 0) {
+                    totalWorkouts++;
+                    
+                    // 本周训练次数
+                    if (dateObj >= weekStart && dateObj <= weekEnd) {
+                        thisWeekWorkouts++;
+                    }
+                }
+                
+                // 总动作数
+                totalExercises += history.exercises.length;
+                
+                // 肌肉频率
+                history.muscles.forEach(muscle => {
+                    if (muscleFrequency[muscle] !== undefined) {
+                        muscleFrequency[muscle]++;
+                    }
+                });
+            });
+            
+            // 更新统计卡片
+            document.getElementById('total-workouts').textContent = totalWorkouts;
+            document.getElementById('this-week-workouts').textContent = thisWeekWorkouts;
+            document.getElementById('total-exercises').textContent = totalExercises;
+            
+            // 计算最高频率
+            const maxFrequency = Math.max(...Object.values(muscleFrequency), 1);
+            
+            // 渲染肌肉频率
+            const muscleStatsContainer = document.getElementById('muscle-stats');
+            muscleStatsContainer.innerHTML = Object.entries(muscleFrequency)
+                .filter(([_, count]) => count > 0)
+                .map(([muscle, count]) => {
+                    const percentage = Math.round((count / maxFrequency) * 100);
+                    let freqClass = 'freq-1';
+                    if (percentage >= 80) freqClass = 'freq-3';
+                    else if (percentage >= 50) freqClass = 'freq-2';
+                    
+                    return `
+                        <div class="muscle-stat-card">
+                            <div class="muscle-name">${muscle}</div>
+                            <div class="muscle-frequency-bar">
+                                <div class="muscle-frequency-fill ${freqClass}" style="width: ${percentage}%"></div>
+                            </div>
+                            <div class="muscle-frequency-text">
+                                <span>训练频率</span>
+                                <span class="muscle-frequency-count">${count}次</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            
+            // 如果没有数据
+            if (muscleStatsContainer.innerHTML === '') {
+                muscleStatsContainer.innerHTML = `
+                    <div class="empty-state" style="grid-column: span 2;">
+                        <i data-lucide="bar-chart-2"></i>
+                        <p>还没有训练数据</p>
+                        <p style="margin-top: 8px; font-size: 12px;">开始训练后这里会显示统计信息</p>
+                    </div>
+                `;
+            }
+            
+            lucide.createIcons();
+        }
+
+        // 初始化弹窗
+        function initModals() {
+            // 添加动作表单提交
+            document.getElementById('add-exercise-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const name = document.getElementById('exercise-name').value.trim();
+                const sets = parseInt(document.getElementById('exercise-sets').value);
+                const reps = parseInt(document.getElementById('exercise-reps').value);
+                const weight = parseFloat(document.getElementById('exercise-weight').value) || 0;
+                const muscle = document.getElementById('exercise-muscle').value;
+                
+                if (!name || !sets || !reps || !muscle) {
+                    alert('请填写完整信息');
+                    return;
+                }
+                
+                // 创建新动作
+                const newExercise = {
+                    id: Date.now(),
+                    name: name,
+                    sets: sets,
+                    reps: reps,
+                    weight: weight,
+                    muscle: muscle
+                };
+                
+                // 添加到计划
+                if (!workoutPlans[currentSelectedDay]) {
+                    workoutPlans[currentSelectedDay] = [];
+                }
+                workoutPlans[currentSelectedDay].push(newExercise);
+                
+                // 保存数据
+                saveData();
+                
+                // 关闭弹窗
+                hideModal('add-exercise-modal');
+                
+                // 重置表单
+                document.getElementById('add-exercise-form').reset();
+                
+                // 重新渲染
+                renderDayWorkout();
+            });
+            
+            // 关闭添加动作弹窗
+            document.getElementById('close-add-modal').addEventListener('click', () => {
+                hideModal('add-exercise-modal');
+                document.getElementById('add-exercise-form').reset();
+            });
+            
+            // 关闭删除确认弹窗
+            document.getElementById('close-delete-modal').addEventListener('click', () => {
+                hideModal('delete-confirm-modal');
+                exerciseToDelete = null;
+            });
+            
+            document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+                hideModal('delete-confirm-modal');
+                exerciseToDelete = null;
+            });
+            
+            // 确认删除
+            document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+                if (exerciseToDelete) {
+                    const { day, index, source } = exerciseToDelete;
+                    
+                    if (source === 'plan') {
+                        // 从计划删除
+                        workoutPlans[day].splice(index, 1);
+                        saveData();
+                        renderDayWorkout();
+                    } else if (source === 'today') {
+                        // 从今日训练删除（同时更新计划和今日记录）
+                        // 从计划删除
+                        if (workoutPlans[day] && workoutPlans[day][index]) {
+                            workoutPlans[day].splice(index, 1);
+                        }
+                        // 从今日历史删除
+                        const todayKey = formatDateKey(currentDate);
+                        if (workoutHistory[todayKey] && workoutHistory[todayKey].exercises[index]) {
+                            workoutHistory[todayKey].exercises.splice(index, 1);
+                            // 更新肌肉列表
+                            workoutHistory[todayKey].muscles = [...new Set(
+                                workoutHistory[todayKey].exercises.map(e => e.muscle)
+                            )];
+                        }
+                        saveData();
+                        renderTodayWorkout();
+                    }
+                }
+                
+                hideModal('delete-confirm-modal');
+                exerciseToDelete = null;
+            });
+            
+            // 点击弹窗外部关闭
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        hideModal(modal.id);
+                        if (modal.id === 'add-exercise-modal') {
+                            document.getElementById('add-exercise-form').reset();
+                        }
+                        if (modal.id === 'delete-confirm-modal') {
+                            exerciseToDelete = null;
+                        }
+                    }
+                });
+            });
+        }
+
+        // 显示弹窗
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        // 隐藏弹窗
+        function hideModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // 长按事件处理
+        function setupLongPress(element, callback) {
+            let pressTimer;
+            let isLongPress = false;
+            
+            const startPress = (e) => {
+                isLongPress = false;
+                pressTimer = setTimeout(() => {
+                    isLongPress = true;
+                    element.classList.add('long-press');
+                    callback();
+                    setTimeout(() => {
+                        element.classList.remove('long-press');
+                    }, 500);
+                }, 600); // 600ms长按
+            };
+            
+            const endPress = () => {
+                clearTimeout(pressTimer);
+                if (isLongPress) {
+                    element.classList.remove('long-press');
+                }
+            };
+            
+            // 鼠标事件
+            element.addEventListener('mousedown', startPress);
+            element.addEventListener('mouseup', endPress);
+            element.addEventListener('mouseleave', endPress);
+            
+            // 触摸事件
+            element.addEventListener('touchstart', startPress, { passive: true });
+            element.addEventListener('touchend', endPress);
+            element.addEventListener('touchcancel', endPress);
+        }
+
+        // 启动应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
