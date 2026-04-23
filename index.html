@@ -2195,6 +2195,40 @@
                     ];
             }
             
+            // 获取今天对应的周几索引（0=周一, 1=周二, ..., 6=周日）
+            const today = new Date();
+            const todayDayOfWeek = today.getDay();
+            const todayPlanDay = todayDayOfWeek === 0 ? 6 : todayDayOfWeek - 1;
+            
+            // 计算每个训练日之间的间隔
+            const intervals = [];
+            for (let i = 1; i < trainingSplit.length; i++) {
+                let interval = trainingSplit[i].day - trainingSplit[i-1].day;
+                if (interval < 0) {
+                    interval += 7;
+                }
+                intervals.push(interval);
+            }
+            
+            // 从今天开始，重新排列训练日
+            const newTrainingSplit = [];
+            
+            // 第一个训练日就是今天
+            newTrainingSplit.push({
+                day: todayPlanDay,
+                muscles: trainingSplit[0].muscles
+            });
+            
+            // 后续的训练日根据间隔计算
+            let currentDay = todayPlanDay;
+            for (let i = 0; i < intervals.length; i++) {
+                currentDay = (currentDay + intervals[i]) % 7;
+                newTrainingSplit.push({
+                    day: currentDay,
+                    muscles: trainingSplit[i+1].muscles
+                });
+            }
+            
             // 生成计划
             generatedPlan = {
                 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: []
@@ -2202,7 +2236,7 @@
             
             let exerciseId = Date.now();
             
-            trainingSplit.forEach(split => {
+            newTrainingSplit.forEach(split => {
                 const { day, muscles } = split;
                 
                 muscles.forEach(muscle => {
