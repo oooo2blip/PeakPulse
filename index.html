@@ -192,6 +192,135 @@
             background: var(--accent-success);
         }
 
+        .workout-edit-btn {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-secondary);
+        }
+
+        .workout-edit-btn:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: white;
+        }
+
+        .workout-edit-btn i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .personal-info-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .personal-info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .personal-info-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .edit-info-btn, .regenerate-btn, .apply-plan-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-secondary);
+        }
+
+        .edit-info-btn:hover, .regenerate-btn:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: white;
+        }
+
+        .apply-plan-btn {
+            background: var(--accent-success);
+            border-color: var(--accent-success);
+            color: white;
+        }
+
+        .apply-plan-btn:hover {
+            background: #059669;
+            border-color: #059669;
+        }
+
+        .edit-info-btn i, .regenerate-btn i, .apply-plan-btn i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .personal-info-content {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .generated-plan-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .plan-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .plan-actions {
+            display: flex;
+            gap: 12px;
+        }
+
         .workout-header {
             display: flex;
             justify-content: space-between;
@@ -1044,27 +1173,65 @@
         <div class="page" id="plan-page" style="display: none;">
             <div class="page-header">
                 <h1 class="page-title">训练计划</h1>
-                <p class="subtitle">按周次规划你的训练</p>
+                <p class="subtitle">根据个人情况生成训练计划</p>
             </div>
             
-            <div class="week-planner">
-                <div class="week-days" id="week-days">
-                    <!-- 周几按钮将通过JS动态生成 -->
+            <!-- 个人信息设置区域 -->
+            <div class="personal-info-card" id="personal-info-card">
+                <div class="personal-info-header">
+                    <h3 class="personal-info-title">个人信息</h3>
+                    <button class="edit-info-btn" id="edit-info-btn">
+                        <i data-lucide="edit-2"></i>
+                        <span>编辑</span>
+                    </button>
                 </div>
-                
-                <div class="day-workout-container" id="day-workout-container">
-                    <div class="day-header">
-                        <h2 class="day-title" id="selected-day-title">周一</h2>
-                        <button class="add-exercise-btn" id="add-exercise-btn">
-                            <i data-lucide="plus"></i>
-                            <span>添加动作</span>
+                <div class="personal-info-content" id="personal-info-content">
+                    <!-- 个人信息将通过JS动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 生成的训练计划区域 -->
+            <div class="generated-plan-container" id="generated-plan-container" style="display: none;">
+                <div class="plan-header">
+                    <h3 class="plan-title">推荐训练计划</h3>
+                    <div class="plan-actions">
+                        <button class="regenerate-btn" id="regenerate-btn">
+                            <i data-lucide="refresh-cw"></i>
+                            <span>重新生成</span>
+                        </button>
+                        <button class="apply-plan-btn" id="apply-plan-btn">
+                            <i data-lucide="check"></i>
+                            <span>应用计划</span>
                         </button>
                     </div>
+                </div>
+                
+                <div class="week-planner">
+                    <div class="week-days" id="plan-week-days">
+                        <!-- 周几按钮将通过JS动态生成 -->
+                    </div>
                     
-                    <div class="exercise-list" id="day-exercise-list">
-                        <!-- 当天动作列表将通过JS动态生成 -->
+                    <div class="day-workout-container" id="plan-day-container">
+                        <div class="day-header">
+                            <h2 class="day-title" id="plan-selected-day-title">周一</h2>
+                        </div>
+                        
+                        <div class="exercise-list" id="plan-day-exercise-list">
+                            <!-- 当天动作列表将通过JS动态生成 -->
+                        </div>
                     </div>
                 </div>
+            </div>
+            
+            <!-- 没有个人信息时的提示 -->
+            <div class="empty-state" id="no-info-state" style="display: none; margin-top: 40px;">
+                <i data-lucide="user"></i>
+                <p>请先设置个人信息</p>
+                <p style="margin-top: 8px; font-size: 12px;">完善个人信息后，系统将为你生成个性化训练计划</p>
+                <button class="submit-btn" style="margin-top: 20px; width: auto; padding: 12px 24px;" id="setup-info-btn">
+                    <i data-lucide="plus"></i>
+                    <span>设置个人信息</span>
+                </button>
             </div>
         </div>
 
@@ -1214,6 +1381,140 @@
         </div>
     </div>
 
+    <!-- 编辑今日动作弹窗 -->
+    <div class="modal" id="edit-today-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑动作</h3>
+                <button class="modal-close" id="close-edit-today-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="edit-today-form">
+                <div class="form-group">
+                    <label for="edit-exercise-name">动作名称</label>
+                    <input type="text" id="edit-exercise-name" placeholder="例如：卧推" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-exercise-sets">目标组数</label>
+                        <input type="number" id="edit-exercise-sets" placeholder="3" min="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-exercise-reps">目标次数</label>
+                        <input type="number" id="edit-exercise-reps" placeholder="10" min="1" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-exercise-weight">目标重量 (kg)</label>
+                    <input type="number" id="edit-exercise-weight" placeholder="20" min="0" step="0.5">
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-exercise-muscle">训练部位</label>
+                    <select id="edit-exercise-muscle" required>
+                        <option value="">选择部位</option>
+                        <option value="胸部">胸部</option>
+                        <option value="背部">背部</option>
+                        <option value="肩部">肩部</option>
+                        <option value="肱二头肌">肱二头肌</option>
+                        <option value="肱三头肌">肱三头肌</option>
+                        <option value="腿部">腿部</option>
+                        <option value="臀部">臀部</option>
+                        <option value="核心">核心</option>
+                        <option value="全身">全身</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="submit-btn">保存修改</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 个人信息设置弹窗 -->
+    <div class="modal" id="personal-info-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>个人信息设置</h3>
+                <button class="modal-close" id="close-personal-info-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="personal-info-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="user-age">年龄</label>
+                        <input type="number" id="user-age" placeholder="例如：25" min="10" max="100" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="user-weight">体重 (kg)</label>
+                        <input type="number" id="user-weight" placeholder="例如：70" min="30" max="200" step="0.5" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="user-fitness-level">体力水平</label>
+                    <select id="user-fitness-level" required>
+                        <option value="">选择体力水平</option>
+                        <option value="beginner">初学者 - 刚开始健身</option>
+                        <option value="intermediate">中级 - 有一定基础</option>
+                        <option value="advanced">高级 - 经验丰富</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="user-goal">训练目标</label>
+                    <select id="user-goal" required>
+                        <option value="">选择训练目标</option>
+                        <option value="strength">增肌力量</option>
+                        <option value="hypertrophy">肌肉肥大</option>
+                        <option value="endurance">肌肉耐力</option>
+                        <option value="weight-loss">减脂塑形</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="training-days">每周训练天数</label>
+                    <select id="training-days" required>
+                        <option value="">选择训练天数</option>
+                        <option value="3">3天</option>
+                        <option value="4">4天</option>
+                        <option value="5">5天</option>
+                        <option value="6">6天</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="submit-btn">保存并生成计划</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 历史记录详情弹窗 -->
+    <div class="modal" id="history-detail-modal">
+        <div class="modal-content" style="max-height: 90vh;">
+            <div class="modal-header">
+                <h3 id="history-modal-date"></h3>
+                <button class="modal-close" id="close-history-detail-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <span class="history-muscles" id="history-modal-muscles"></span>
+            </div>
+            
+            <div class="history-workout-list" id="history-modal-workout-list">
+                <!-- 历史训练详情将通过JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
     <!-- 确认删除弹窗 -->
     <div class="modal" id="delete-confirm-modal">
         <div class="modal-content">
@@ -1251,12 +1552,21 @@
         let currentHistoryMonth = new Date();
         let exerciseToDelete = null;
         let deleteType = null; // 'today' or 'plan'
+        let todayExerciseToEdit = null; // 今日编辑的动作索引
+        let userPersonalInfo = null; // 用户个人信息
+        let generatedPlan = null; // 生成的训练计划
+        let currentPlanSelectedDay = 0; // 计划页面选中的日期
 
         // 初始化示例数据
         function initializeSampleData() {
             // 检查是否已有数据
             const savedPlans = localStorage.getItem('workoutPlans');
             const savedHistory = localStorage.getItem('workoutHistory');
+            const savedPersonalInfo = localStorage.getItem('userPersonalInfo');
+            
+            if (savedPersonalInfo) {
+                userPersonalInfo = JSON.parse(savedPersonalInfo);
+            }
             
             if (savedPlans && savedHistory) {
                 workoutPlans = JSON.parse(savedPlans);
@@ -1314,6 +1624,9 @@
         function saveData() {
             localStorage.setItem('workoutPlans', JSON.stringify(workoutPlans));
             localStorage.setItem('workoutHistory', JSON.stringify(workoutHistory));
+            if (userPersonalInfo) {
+                localStorage.setItem('userPersonalInfo', JSON.stringify(userPersonalInfo));
+            }
         }
 
         // 格式化日期为YYYY-MM-DD
@@ -1390,8 +1703,7 @@
             if (pageName === 'today') {
                 renderTodayWorkout();
             } else if (pageName === 'plan') {
-                renderWeekDays();
-                renderDayWorkout();
+                renderPersonalInfo();
             } else if (pageName === 'history') {
                 renderCalendar();
             } else if (pageName === 'stats') {
@@ -1454,7 +1766,12 @@
                             </div>
                             <span>${exercise.name}</span>
                         </div>
-                        <span class="workout-muscle">${exercise.muscle}</span>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <button class="workout-edit-btn" data-action="edit" data-index="${index}">
+                                <i data-lucide="edit-2"></i>
+                            </button>
+                            <span class="workout-muscle">${exercise.muscle}</span>
+                        </div>
                     </div>
                     <div class="workout-stats">
                         <div class="stat-item">
@@ -1484,6 +1801,15 @@
                     e.stopPropagation();
                     toggleTodayExercise(index);
                 });
+                
+                // 点击编辑按钮
+                const editBtn = card.querySelector('.workout-edit-btn');
+                if (editBtn) {
+                    editBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openEditTodayModal(index);
+                    });
+                }
                 
                 // 长按删除
                 setupLongPress(card, () => {
@@ -1536,15 +1862,479 @@
             progressFill.style.width = `${percentage}%`;
         }
 
+        // 打开编辑今日动作弹窗
+        function openEditTodayModal(index) {
+            const todayKey = formatDateKey(currentDate);
+            const dayOfWeek = currentDate.getDay();
+            const planDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            
+            let exercise = null;
+            
+            // 从历史记录或计划获取动作
+            if (workoutHistory[todayKey] && workoutHistory[todayKey].exercises[index]) {
+                exercise = workoutHistory[todayKey].exercises[index];
+            } else if (workoutPlans[planDay] && workoutPlans[planDay][index]) {
+                exercise = workoutPlans[planDay][index];
+            }
+            
+            if (!exercise) return;
+            
+            todayExerciseToEdit = index;
+            
+            // 填充表单
+            document.getElementById('edit-exercise-name').value = exercise.name;
+            document.getElementById('edit-exercise-sets').value = exercise.sets;
+            document.getElementById('edit-exercise-reps').value = exercise.reps;
+            document.getElementById('edit-exercise-weight').value = exercise.weight || 0;
+            document.getElementById('edit-exercise-muscle').value = exercise.muscle;
+            
+            showModal('edit-today-modal');
+        }
+
         // 初始化计划页面
         function initPlanPage() {
-            renderWeekDays();
-            renderDayWorkout();
+            renderPersonalInfo();
             
-            // 添加动作按钮
-            document.getElementById('add-exercise-btn').addEventListener('click', () => {
-                showModal('add-exercise-modal');
+            // 编辑个人信息按钮
+            document.getElementById('edit-info-btn')?.addEventListener('click', () => {
+                openPersonalInfoModal();
             });
+            
+            // 设置个人信息按钮（当没有信息时显示）
+            document.getElementById('setup-info-btn')?.addEventListener('click', () => {
+                openPersonalInfoModal();
+            });
+            
+            // 重新生成计划按钮
+            document.getElementById('regenerate-btn')?.addEventListener('click', () => {
+                if (userPersonalInfo) {
+                    generateTrainingPlan();
+                    renderGeneratedPlan();
+                }
+            });
+            
+            // 应用计划按钮
+            document.getElementById('apply-plan-btn')?.addEventListener('click', () => {
+                applyGeneratedPlan();
+            });
+        }
+
+        // 渲染个人信息
+        function renderPersonalInfo() {
+            const infoCard = document.getElementById('personal-info-card');
+            const noInfoState = document.getElementById('no-info-state');
+            const generatedPlanContainer = document.getElementById('generated-plan-container');
+            
+            if (!userPersonalInfo) {
+                infoCard.style.display = 'none';
+                noInfoState.style.display = 'flex';
+                generatedPlanContainer.style.display = 'none';
+                return;
+            }
+            
+            infoCard.style.display = 'block';
+            noInfoState.style.display = 'none';
+            
+            const infoContent = document.getElementById('personal-info-content');
+            
+            const fitnessLevelMap = {
+                'beginner': '初学者',
+                'intermediate': '中级',
+                'advanced': '高级'
+            };
+            
+            const goalMap = {
+                'strength': '增肌力量',
+                'hypertrophy': '肌肉肥大',
+                'endurance': '肌肉耐力',
+                'weight-loss': '减脂塑形'
+            };
+            
+            infoContent.innerHTML = `
+                <div class="info-item">
+                    <span class="info-label">年龄</span>
+                    <span class="info-value">${userPersonalInfo.age}岁</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">体重</span>
+                    <span class="info-value">${userPersonalInfo.weight}kg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">体力水平</span>
+                    <span class="info-value">${fitnessLevelMap[userPersonalInfo.fitnessLevel] || userPersonalInfo.fitnessLevel}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">训练目标</span>
+                    <span class="info-value">${goalMap[userPersonalInfo.goal] || userPersonalInfo.goal}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">每周训练</span>
+                    <span class="info-value">${userPersonalInfo.trainingDays}天</span>
+                </div>
+            `;
+            
+            // 如果还没有生成计划，生成一个
+            if (!generatedPlan) {
+                generateTrainingPlan();
+            }
+            
+            renderGeneratedPlan();
+            lucide.createIcons();
+        }
+
+        // 打开个人信息弹窗
+        function openPersonalInfoModal() {
+            if (userPersonalInfo) {
+                document.getElementById('user-age').value = userPersonalInfo.age;
+                document.getElementById('user-weight').value = userPersonalInfo.weight;
+                document.getElementById('user-fitness-level').value = userPersonalInfo.fitnessLevel;
+                document.getElementById('user-goal').value = userPersonalInfo.goal;
+                document.getElementById('training-days').value = userPersonalInfo.trainingDays;
+            }
+            showModal('personal-info-modal');
+        }
+
+        // 生成训练计划
+        function generateTrainingPlan() {
+            if (!userPersonalInfo) return;
+            
+            const { age, weight, fitnessLevel, goal, trainingDays } = userPersonalInfo;
+            
+            // 根据目标确定组数和次数
+            let sets, reps;
+            switch (goal) {
+                case 'strength':
+                    sets = fitnessLevel === 'beginner' ? 3 : fitnessLevel === 'intermediate' ? 4 : 5;
+                    reps = 4;
+                    break;
+                case 'hypertrophy':
+                    sets = fitnessLevel === 'beginner' ? 3 : 4;
+                    reps = 8;
+                    break;
+                case 'endurance':
+                    sets = 3;
+                    reps = 12;
+                    break;
+                case 'weight-loss':
+                    sets = 3;
+                    reps = 15;
+                    break;
+                default:
+                    sets = 3;
+                    reps = 10;
+            }
+            
+            // 根据体重和体力水平计算推荐重量
+            const baseWeight = weight * 0.6; // 基础重量为体重的60%
+            let weightMultiplier;
+            switch (fitnessLevel) {
+                case 'beginner':
+                    weightMultiplier = 0.5;
+                    break;
+                case 'intermediate':
+                    weightMultiplier = 0.75;
+                    break;
+                case 'advanced':
+                    weightMultiplier = 1.0;
+                    break;
+                default:
+                    weightMultiplier = 0.6;
+            }
+            
+            const recommendedWeight = Math.round(baseWeight * weightMultiplier);
+            
+            // 定义动作库
+            const exerciseLibrary = {
+                '胸部': [
+                    { name: '杠铃卧推', weight: recommendedWeight },
+                    { name: '上斜哑铃飞鸟', weight: Math.round(recommendedWeight * 0.4) },
+                    { name: '俯卧撑', weight: 0 },
+                    { name: '器械夹胸', weight: Math.round(recommendedWeight * 0.5) }
+                ],
+                '背部': [
+                    { name: '引体向上', weight: 0 },
+                    { name: '杠铃划船', weight: Math.round(recommendedWeight * 0.8) },
+                    { name: '哑铃划船', weight: Math.round(recommendedWeight * 0.5) },
+                    { name: '坐姿下拉', weight: Math.round(recommendedWeight * 0.6) }
+                ],
+                '肩部': [
+                    { name: '杠铃推举', weight: Math.round(recommendedWeight * 0.5) },
+                    { name: '哑铃侧平举', weight: Math.round(recommendedWeight * 0.2) },
+                    { name: '哑铃前平举', weight: Math.round(recommendedWeight * 0.2) },
+                    { name: '俯身飞鸟', weight: Math.round(recommendedWeight * 0.15) }
+                ],
+                '肱二头肌': [
+                    { name: '杠铃弯举', weight: Math.round(recommendedWeight * 0.4) },
+                    { name: '哑铃弯举', weight: Math.round(recommendedWeight * 0.3) },
+                    { name: '锤式弯举', weight: Math.round(recommendedWeight * 0.3) }
+                ],
+                '肱三头肌': [
+                    { name: '三头下压', weight: Math.round(recommendedWeight * 0.4) },
+                    { name: '窄距卧推', weight: Math.round(recommendedWeight * 0.6) },
+                    { name: ' overhead 三头伸展', weight: Math.round(recommendedWeight * 0.3) }
+                ],
+                '腿部': [
+                    { name: '深蹲', weight: Math.round(recommendedWeight * 1.2) },
+                    { name: '硬拉', weight: Math.round(recommendedWeight * 1.0) },
+                    { name: '腿举', weight: Math.round(recommendedWeight * 1.5) },
+                    { name: '腿弯举', weight: Math.round(recommendedWeight * 0.5) }
+                ],
+                '臀部': [
+                    { name: '臀推', weight: Math.round(recommendedWeight * 0.8) },
+                    { name: '保加利亚分腿蹲', weight: Math.round(recommendedWeight * 0.4) },
+                    { name: '髋外展', weight: Math.round(recommendedWeight * 0.3) }
+                ],
+                '核心': [
+                    { name: '平板支撑', weight: 0 },
+                    { name: '卷腹', weight: 0 },
+                    { name: '俄罗斯转体', weight: Math.round(recommendedWeight * 0.1) },
+                    { name: '悬垂举腿', weight: 0 }
+                ]
+            };
+            
+            // 根据训练天数确定训练分割
+            let trainingSplit;
+            switch (parseInt(trainingDays)) {
+                case 3:
+                    // 全身训练
+                    trainingSplit = [
+                        { day: 0, muscles: ['胸部', '背部', '腿部', '核心'] },
+                        { day: 2, muscles: ['胸部', '背部', '肩部', '核心'] },
+                        { day: 4, muscles: ['腿部', '背部', '核心'] }
+                    ];
+                    break;
+                case 4:
+                    // 推拉腿 + 核心
+                    trainingSplit = [
+                        { day: 0, muscles: ['胸部', '肩部', '肱三头肌'] },
+                        { day: 1, muscles: ['背部', '肱二头肌'] },
+                        { day: 3, muscles: ['腿部', '臀部'] },
+                        { day: 4, muscles: ['胸部', '背部', '核心'] }
+                    ];
+                    break;
+                case 5:
+                    // 推拉腿 + 上下肢
+                    trainingSplit = [
+                        { day: 0, muscles: ['胸部', '肩部', '肱三头肌'] },
+                        { day: 1, muscles: ['背部', '肱二头肌'] },
+                        { day: 2, muscles: ['腿部', '臀部', '核心'] },
+                        { day: 4, muscles: ['胸部', '肩部', '背部'] },
+                        { day: 5, muscles: ['腿部', '核心'] }
+                    ];
+                    break;
+                case 6:
+                    // 六天分化
+                    trainingSplit = [
+                        { day: 0, muscles: ['胸部', '肱三头肌'] },
+                        { day: 1, muscles: ['背部', '肱二头肌'] },
+                        { day: 2, muscles: ['肩部'] },
+                        { day: 3, muscles: ['腿部', '臀部'] },
+                        { day: 4, muscles: ['胸部', '背部'] },
+                        { day: 5, muscles: ['肩部', '手臂', '核心'] }
+                    ];
+                    break;
+                default:
+                    // 默认3天
+                    trainingSplit = [
+                        { day: 0, muscles: ['胸部', '背部', '腿部'] },
+                        { day: 2, muscles: ['胸部', '肩部', '核心'] },
+                        { day: 4, muscles: ['腿部', '背部'] }
+                    ];
+            }
+            
+            // 生成计划
+            generatedPlan = {
+                0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: []
+            };
+            
+            let exerciseId = Date.now();
+            
+            trainingSplit.forEach(split => {
+                const { day, muscles } = split;
+                
+                muscles.forEach(muscle => {
+                    const exercises = exerciseLibrary[muscle];
+                    if (exercises && exercises.length > 0) {
+                        // 每个肌肉群选择1-2个动作
+                        const numExercises = fitnessLevel === 'beginner' ? 1 : fitnessLevel === 'intermediate' ? 2 : 2;
+                        const selectedExercises = exercises.slice(0, numExercises);
+                        
+                        selectedExercises.forEach(exercise => {
+                            generatedPlan[day].push({
+                                id: exerciseId++,
+                                name: exercise.name,
+                                sets: sets,
+                                reps: reps,
+                                weight: exercise.weight,
+                                muscle: muscle
+                            });
+                        });
+                    }
+                });
+            });
+        }
+
+        // 渲染生成的计划
+        function renderGeneratedPlan() {
+            const generatedPlanContainer = document.getElementById('generated-plan-container');
+            
+            if (!generatedPlan) {
+                generatedPlanContainer.style.display = 'none';
+                return;
+            }
+            
+            generatedPlanContainer.style.display = 'block';
+            
+            // 渲染周几按钮
+            renderPlanWeekDays();
+            
+            // 渲染当天的动作
+            renderPlanDayWorkout();
+            
+            lucide.createIcons();
+        }
+
+        // 渲染计划页面的周几按钮
+        function renderPlanWeekDays() {
+            const weekDaysContainer = document.getElementById('plan-week-days');
+            const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            
+            // 获取本周日期
+            const today = new Date();
+            const currentDay = today.getDay();
+            const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay;
+            const monday = new Date(today);
+            monday.setDate(today.getDate() + mondayOffset);
+            
+            weekDaysContainer.innerHTML = dayNames.map((name, index) => {
+                const date = new Date(monday);
+                date.setDate(monday.getDate() + index);
+                const isActive = index === currentPlanSelectedDay;
+                const isToday = date.toDateString() === today.toDateString();
+                const hasExercises = generatedPlan[index] && generatedPlan[index].length > 0;
+                
+                return `
+                    <div class="day-btn ${isActive ? 'active' : ''} ${isToday ? 'today' : ''}" 
+                         data-day="${index}" 
+                         style="${!hasExercises ? 'opacity: 0.5;' : ''}">
+                        <span class="day-name">${name}</span>
+                        <span class="day-number mono">${date.getDate()}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            // 添加点击事件
+            const dayBtns = weekDaysContainer.querySelectorAll('.day-btn');
+            dayBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const day = parseInt(btn.dataset.day);
+                    // 只有有训练的日期才能点击
+                    if (generatedPlan[day] && generatedPlan[day].length > 0) {
+                        currentPlanSelectedDay = day;
+                        renderPlanWeekDays();
+                        renderPlanDayWorkout();
+                    }
+                });
+            });
+        }
+
+        // 渲染计划页面当天的动作
+        function renderPlanDayWorkout() {
+            const dayTitle = document.getElementById('plan-selected-day-title');
+            const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            dayTitle.textContent = dayNames[currentPlanSelectedDay];
+            
+            const exerciseList = document.getElementById('plan-day-exercise-list');
+            const exercises = generatedPlan[currentPlanSelectedDay] || [];
+            
+            if (exercises.length === 0) {
+                exerciseList.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="calendar-plus"></i>
+                        <p>今天没有安排训练</p>
+                        <p style="margin-top: 8px; font-size: 12px;">选择其他日期查看训练计划</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+            
+            // 按肌肉群分组
+            const groupedExercises = {};
+            exercises.forEach(exercise => {
+                if (!groupedExercises[exercise.muscle]) {
+                    groupedExercises[exercise.muscle] = [];
+                }
+                groupedExercises[exercise.muscle].push(exercise);
+            });
+            
+            let html = '';
+            Object.keys(groupedExercises).forEach(muscle => {
+                html += `
+                    <div style="margin-bottom: 16px;">
+                        <h4 style="font-size: 14px; color: var(--accent-secondary); margin-bottom: 12px; font-weight: 600;">
+                            ${muscle}
+                        </h4>
+                `;
+                
+                groupedExercises[muscle].forEach(exercise => {
+                    html += `
+                        <div class="workout-card" style="margin-bottom: 12px;">
+                            <div class="workout-header">
+                                <div class="workout-name">
+                                    <span>${exercise.name}</span>
+                                </div>
+                                <span class="workout-muscle">${exercise.muscle}</span>
+                            </div>
+                            <div class="workout-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">目标组数</span>
+                                    <span class="stat-value mono">${exercise.sets}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">目标次数</span>
+                                    <span class="stat-value mono">${exercise.reps}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">推荐重量</span>
+                                    <span class="stat-value mono">${exercise.weight}kg</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            });
+            
+            exerciseList.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        // 应用生成的计划
+        function applyGeneratedPlan() {
+            if (!generatedPlan) return;
+            
+            // 清空现有计划
+            workoutPlans = {
+                0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: []
+            };
+            
+            // 复制生成的计划
+            Object.keys(generatedPlan).forEach(day => {
+                workoutPlans[day] = generatedPlan[day].map(exercise => ({
+                    ...exercise
+                }));
+            });
+            
+            // 保存数据
+            saveData();
+            
+            // 显示成功提示
+            alert('计划已成功应用！');
+            
+            // 刷新今日页面
+            renderTodayWorkout();
         }
 
         // 渲染周几按钮
@@ -1790,16 +2580,15 @@
 
         // 显示历史详情
         function showHistoryDetail(dateKey) {
-            const historyDetail = document.getElementById('history-detail');
             const history = workoutHistory[dateKey];
             
             if (!history) return;
             
             const dateObj = new Date(dateKey.replace(/-/g, '/'));
-            document.getElementById('history-date-detail').textContent = formatDateDisplay(dateObj);
-            document.getElementById('history-muscles-detail').textContent = history.muscles.join('、');
+            document.getElementById('history-modal-date').textContent = formatDateDisplay(dateObj);
+            document.getElementById('history-modal-muscles').textContent = history.muscles.join('、');
             
-            const workoutList = document.getElementById('history-workout-list');
+            const workoutList = document.getElementById('history-modal-workout-list');
             workoutList.innerHTML = history.exercises.map(exercise => `
                 <div class="workout-card ${exercise.completed ? 'completed' : ''}">
                     <div class="workout-header">
@@ -1828,9 +2617,8 @@
                 </div>
             `).join('');
             
-            historyDetail.style.display = 'block';
-            historyDetail.scrollIntoView({ behavior: 'smooth' });
-            lucide.createIcons();
+            // 显示弹窗
+            showModal('history-detail-modal');
         }
 
         // 初始化统计页面
@@ -2009,6 +2797,125 @@
                 document.getElementById('add-exercise-form').reset();
             });
             
+            // 编辑今日动作表单提交
+            document.getElementById('edit-today-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                if (todayExerciseToEdit === null) return;
+                
+                const name = document.getElementById('edit-exercise-name').value.trim();
+                const sets = parseInt(document.getElementById('edit-exercise-sets').value);
+                const reps = parseInt(document.getElementById('edit-exercise-reps').value);
+                const weight = parseFloat(document.getElementById('edit-exercise-weight').value) || 0;
+                const muscle = document.getElementById('edit-exercise-muscle').value;
+                
+                if (!name || !sets || !reps || !muscle) {
+                    alert('请填写完整信息');
+                    return;
+                }
+                
+                const todayKey = formatDateKey(currentDate);
+                const dayOfWeek = currentDate.getDay();
+                const planDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+                
+                // 更新历史记录
+                if (workoutHistory[todayKey] && workoutHistory[todayKey].exercises[todayExerciseToEdit]) {
+                    const oldMuscle = workoutHistory[todayKey].exercises[todayExerciseToEdit].muscle;
+                    workoutHistory[todayKey].exercises[todayExerciseToEdit] = {
+                        ...workoutHistory[todayKey].exercises[todayExerciseToEdit],
+                        name: name,
+                        sets: sets,
+                        reps: reps,
+                        weight: weight,
+                        muscle: muscle
+                    };
+                    
+                    // 更新肌肉列表
+                    if (oldMuscle !== muscle) {
+                        workoutHistory[todayKey].muscles = [...new Set(
+                            workoutHistory[todayKey].exercises.map(e => e.muscle)
+                        )];
+                    }
+                }
+                
+                // 更新计划
+                if (workoutPlans[planDay] && workoutPlans[planDay][todayExerciseToEdit]) {
+                    workoutPlans[planDay][todayExerciseToEdit] = {
+                        ...workoutPlans[planDay][todayExerciseToEdit],
+                        name: name,
+                        sets: sets,
+                        reps: reps,
+                        weight: weight,
+                        muscle: muscle
+                    };
+                }
+                
+                // 保存数据
+                saveData();
+                
+                // 关闭弹窗
+                hideModal('edit-today-modal');
+                
+                // 重置变量
+                todayExerciseToEdit = null;
+                
+                // 重新渲染
+                renderTodayWorkout();
+            });
+            
+            // 关闭编辑今日动作弹窗
+            document.getElementById('close-edit-today-modal').addEventListener('click', () => {
+                hideModal('edit-today-modal');
+                todayExerciseToEdit = null;
+            });
+            
+            // 个人信息表单提交
+            document.getElementById('personal-info-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const age = parseInt(document.getElementById('user-age').value);
+                const weight = parseFloat(document.getElementById('user-weight').value);
+                const fitnessLevel = document.getElementById('user-fitness-level').value;
+                const goal = document.getElementById('user-goal').value;
+                const trainingDays = parseInt(document.getElementById('training-days').value);
+                
+                if (!age || !weight || !fitnessLevel || !goal || !trainingDays) {
+                    alert('请填写完整信息');
+                    return;
+                }
+                
+                // 保存个人信息
+                userPersonalInfo = {
+                    age: age,
+                    weight: weight,
+                    fitnessLevel: fitnessLevel,
+                    goal: goal,
+                    trainingDays: trainingDays
+                };
+                
+                // 生成新的训练计划
+                generateTrainingPlan();
+                
+                // 保存数据
+                saveData();
+                
+                // 关闭弹窗
+                hideModal('personal-info-modal');
+                
+                // 重新渲染计划页面
+                renderPersonalInfo();
+            });
+            
+            // 关闭个人信息弹窗
+            document.getElementById('close-personal-info-modal').addEventListener('click', () => {
+                hideModal('personal-info-modal');
+            });
+            
+            // 关闭历史详情弹窗
+            document.getElementById('close-history-detail-modal').addEventListener('click', () => {
+                hideModal('history-detail-modal');
+            });
+            
             // 关闭删除确认弹窗
             document.getElementById('close-delete-modal').addEventListener('click', () => {
                 hideModal('delete-confirm-modal');
@@ -2078,6 +2985,9 @@
                         hideModal(modal.id);
                         if (modal.id === 'add-exercise-modal') {
                             document.getElementById('add-exercise-form').reset();
+                        }
+                        if (modal.id === 'edit-today-modal') {
+                            todayExerciseToEdit = null;
                         }
                         if (modal.id === 'delete-confirm-modal') {
                             exerciseToDelete = null;
