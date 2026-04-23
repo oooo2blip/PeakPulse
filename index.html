@@ -1148,6 +1148,115 @@
             font-size: 14px;
         }
 
+        /* 每组记录样式 */
+        .set-record {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-fast);
+        }
+        
+        .set-record:last-child {
+            margin-bottom: 0;
+        }
+        
+        .set-record:hover {
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .set-number {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .set-number span {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .set-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: var(--bg-secondary);
+        }
+        
+        .set-checkbox:hover {
+            border-color: var(--accent-secondary);
+        }
+        
+        .set-checkbox.checked {
+            background: var(--accent-success);
+            border-color: var(--accent-success);
+            animation: bounceCheck 0.4s ease;
+        }
+        
+        .set-checkbox svg {
+            width: 12px;
+            height: 12px;
+            stroke-width: 3;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+        
+        .set-checkbox.checked svg {
+            opacity: 1;
+        }
+        
+        .set-inputs {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        
+        .set-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+        
+        .set-input-group label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        .set-input-group input {
+            width: 100%;
+            padding: 8px 10px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all var(--transition-fast);
+        }
+        
+        .set-input-group input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+        
+        .set-input-group input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        /* 响应式调整 */
         @media (max-width: 480px) {
             .app-container {
                 max-width: 100%;
@@ -1163,6 +1272,15 @@
             
             .form-row {
                 grid-template-columns: 1fr;
+            }
+            
+            .set-inputs {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .set-input-group {
+                width: 100%;
             }
         }
     </style>
@@ -1369,45 +1487,123 @@
             </div>
             
             <form id="add-exercise-form">
+                <!-- 添加方式选择 -->
                 <div class="form-group">
-                    <label for="exercise-name">动作名称</label>
-                    <input type="text" id="exercise-name" placeholder="例如：卧推" required>
+                    <label>添加方式</label>
+                    <div style="display: flex; gap: 12px; margin-top: 8px;">
+                        <button type="button" class="submit-btn" id="use-library-btn" style="flex: 1; padding: 10px; font-size: 14px;">从动作库选择</button>
+                        <button type="button" class="cancel-btn" id="use-manual-btn" style="flex: 1; padding: 10px; font-size: 14px;">手动添加</button>
+                    </div>
                 </div>
                 
-                <div class="form-row">
+                <!-- 从动作库选择的表单 -->
+                <div id="library-form-section" style="display: none;">
                     <div class="form-group">
-                        <label for="exercise-sets">目标组数</label>
-                        <input type="number" id="exercise-sets" placeholder="3" min="1" required>
+                        <label for="library-muscle">选择训练部位</label>
+                        <select id="library-muscle">
+                            <option value="">选择部位</option>
+                            <option value="胸部">胸部</option>
+                            <option value="背部">背部</option>
+                            <option value="肩部">肩部</option>
+                            <option value="肱二头肌">肱二头肌</option>
+                            <option value="肱三头肌">肱三头肌</option>
+                            <option value="腿部">腿部</option>
+                            <option value="臀部">臀部</option>
+                            <option value="核心">核心</option>
+                            <option value="全身">全身</option>
+                        </select>
                     </div>
                     
                     <div class="form-group">
-                        <label for="exercise-reps">目标次数</label>
-                        <input type="number" id="exercise-reps" placeholder="10" min="1" required>
+                        <label for="library-exercise">选择动作</label>
+                        <select id="library-exercise" disabled>
+                            <option value="">请先选择部位</option>
+                        </select>
                     </div>
+                    
+                    <div id="library-exercise-preview" style="display: none; background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-md); margin-bottom: 16px;">
+                        <h4 style="font-size: 14px; margin-bottom: 8px; color: var(--accent-secondary);">动作预览</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div>
+                                <span style="font-size: 12px; color: var(--text-muted);">目标组数</span>
+                                <span id="preview-sets" class="mono" style="display: block; font-size: 18px; font-weight: 600;">-</span>
+                            </div>
+                            <div>
+                                <span style="font-size: 12px; color: var(--text-muted);">目标次数</span>
+                                <span id="preview-reps" class="mono" style="display: block; font-size: 18px; font-weight: 600;">-</span>
+                            </div>
+                            <div>
+                                <span style="font-size: 12px; color: var(--text-muted);">目标重量 (kg)</span>
+                                <span id="preview-weight" class="mono" style="display: block; font-size: 18px; font-weight: 600;">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>调整参数（可选）</label>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="library-sets">目标组数</label>
+                                <input type="number" id="library-sets" placeholder="3" min="1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="library-reps">目标次数</label>
+                                <input type="number" id="library-reps" placeholder="10" min="1">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="library-weight">目标重量 (kg)</label>
+                            <input type="number" id="library-weight" placeholder="20" min="0" step="0.5">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="library-submit-btn" disabled>添加动作</button>
                 </div>
                 
-                <div class="form-group">
-                    <label for="exercise-weight">目标重量 (kg)</label>
-                    <input type="number" id="exercise-weight" placeholder="20" min="0" step="0.5">
+                <!-- 手动添加的表单 -->
+                <div id="manual-form-section" style="display: none;">
+                    <div class="form-group">
+                        <label for="manual-exercise-name">动作名称</label>
+                        <input type="text" id="manual-exercise-name" placeholder="例如：卧推">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="manual-exercise-sets">目标组数</label>
+                            <input type="number" id="manual-exercise-sets" placeholder="3" min="1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="manual-exercise-reps">目标次数</label>
+                            <input type="number" id="manual-exercise-reps" placeholder="10" min="1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manual-exercise-weight">目标重量 (kg)</label>
+                        <input type="number" id="manual-exercise-weight" placeholder="20" min="0" step="0.5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manual-exercise-muscle">训练部位</label>
+                        <select id="manual-exercise-muscle">
+                            <option value="">选择部位</option>
+                            <option value="胸部">胸部</option>
+                            <option value="背部">背部</option>
+                            <option value="肩部">肩部</option>
+                            <option value="肱二头肌">肱二头肌</option>
+                            <option value="肱三头肌">肱三头肌</option>
+                            <option value="腿部">腿部</option>
+                            <option value="臀部">臀部</option>
+                            <option value="核心">核心</option>
+                            <option value="全身">全身</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="manual-submit-btn">添加动作</button>
                 </div>
-                
-                <div class="form-group">
-                    <label for="exercise-muscle">训练部位</label>
-                    <select id="exercise-muscle" required>
-                        <option value="">选择部位</option>
-                        <option value="胸部">胸部</option>
-                        <option value="背部">背部</option>
-                        <option value="肩部">肩部</option>
-                        <option value="肱二头肌">肱二头肌</option>
-                        <option value="肱三头肌">肱三头肌</option>
-                        <option value="腿部">腿部</option>
-                        <option value="臀部">臀部</option>
-                        <option value="核心">核心</option>
-                        <option value="全身">全身</option>
-                    </select>
-                </div>
-                
-                <button type="submit" class="submit-btn">添加动作</button>
             </form>
         </div>
     </div>
@@ -1588,15 +1784,74 @@
         let generatedPlan = null; // 生成的训练计划
         let currentPlanSelectedDay = 0; // 计划页面选中的日期
 
+        // 动作库 - 按肌肉部位分类存储
+        let exerciseLibrary = {
+            '胸部': [
+                { id: 'chest_1', name: '杠铃卧推', defaultSets: 4, defaultReps: 8, defaultWeight: 60 },
+                { id: 'chest_2', name: '上斜哑铃飞鸟', defaultSets: 3, defaultReps: 12, defaultWeight: 12 },
+                { id: 'chest_3', name: '俯卧撑', defaultSets: 3, defaultReps: 15, defaultWeight: 0 },
+                { id: 'chest_4', name: '器械夹胸', defaultSets: 3, defaultReps: 12, defaultWeight: 30 }
+            ],
+            '背部': [
+                { id: 'back_1', name: '引体向上', defaultSets: 4, defaultReps: 8, defaultWeight: 0 },
+                { id: 'back_2', name: '杠铃划船', defaultSets: 4, defaultReps: 10, defaultWeight: 50 },
+                { id: 'back_3', name: '哑铃划船', defaultSets: 3, defaultReps: 12, defaultWeight: 25 },
+                { id: 'back_4', name: '坐姿下拉', defaultSets: 3, defaultReps: 12, defaultWeight: 40 }
+            ],
+            '肩部': [
+                { id: 'shoulder_1', name: '杠铃推举', defaultSets: 4, defaultReps: 8, defaultWeight: 40 },
+                { id: 'shoulder_2', name: '哑铃侧平举', defaultSets: 3, defaultReps: 15, defaultWeight: 8 },
+                { id: 'shoulder_3', name: '哑铃前平举', defaultSets: 3, defaultReps: 12, defaultWeight: 10 },
+                { id: 'shoulder_4', name: '俯身飞鸟', defaultSets: 3, defaultReps: 15, defaultWeight: 6 }
+            ],
+            '肱二头肌': [
+                { id: 'bicep_1', name: '杠铃弯举', defaultSets: 4, defaultReps: 10, defaultWeight: 30 },
+                { id: 'bicep_2', name: '哑铃弯举', defaultSets: 3, defaultReps: 12, defaultWeight: 15 },
+                { id: 'bicep_3', name: '锤式弯举', defaultSets: 3, defaultReps: 12, defaultWeight: 15 }
+            ],
+            '肱三头肌': [
+                { id: 'tricep_1', name: '三头下压', defaultSets: 4, defaultReps: 12, defaultWeight: 25 },
+                { id: 'tricep_2', name: '窄距卧推', defaultSets: 4, defaultReps: 10, defaultWeight: 50 },
+                { id: 'tricep_3', name: ' overhead 三头伸展', defaultSets: 3, defaultReps: 12, defaultWeight: 20 }
+            ],
+            '腿部': [
+                { id: 'leg_1', name: '深蹲', defaultSets: 4, defaultReps: 10, defaultWeight: 80 },
+                { id: 'leg_2', name: '硬拉', defaultSets: 4, defaultReps: 8, defaultWeight: 100 },
+                { id: 'leg_3', name: '腿举', defaultSets: 3, defaultReps: 15, defaultWeight: 120 },
+                { id: 'leg_4', name: '腿弯举', defaultSets: 3, defaultReps: 12, defaultWeight: 40 }
+            ],
+            '臀部': [
+                { id: 'glute_1', name: '臀推', defaultSets: 4, defaultReps: 12, defaultWeight: 60 },
+                { id: 'glute_2', name: '保加利亚分腿蹲', defaultSets: 3, defaultReps: 12, defaultWeight: 30 },
+                { id: 'glute_3', name: '髋外展', defaultSets: 3, defaultReps: 15, defaultWeight: 20 }
+            ],
+            '核心': [
+                { id: 'core_1', name: '平板支撑', defaultSets: 3, defaultReps: 60, defaultWeight: 0 },
+                { id: 'core_2', name: '卷腹', defaultSets: 3, defaultReps: 15, defaultWeight: 0 },
+                { id: 'core_3', name: '俄罗斯转体', defaultSets: 3, defaultReps: 20, defaultWeight: 10 },
+                { id: 'core_4', name: '悬垂举腿', defaultSets: 3, defaultReps: 12, defaultWeight: 0 }
+            ],
+            '全身': [
+                { id: 'full_1', name: '波比跳', defaultSets: 3, defaultReps: 10, defaultWeight: 0 },
+                { id: 'full_2', name: '开合跳', defaultSets: 3, defaultReps: 20, defaultWeight: 0 },
+                { id: 'full_3', name: '登山者', defaultSets: 3, defaultReps: 20, defaultWeight: 0 }
+            ]
+        };
+
         // 初始化示例数据
         function initializeSampleData() {
             // 检查是否已有数据
             const savedPlans = localStorage.getItem('workoutPlans');
             const savedHistory = localStorage.getItem('workoutHistory');
             const savedPersonalInfo = localStorage.getItem('userPersonalInfo');
+            const savedExerciseLibrary = localStorage.getItem('exerciseLibrary');
             
             if (savedPersonalInfo) {
                 userPersonalInfo = JSON.parse(savedPersonalInfo);
+            }
+            
+            if (savedExerciseLibrary) {
+                exerciseLibrary = JSON.parse(savedExerciseLibrary);
             }
             
             if (savedPlans && savedHistory) {
@@ -1655,6 +1910,7 @@
         function saveData() {
             localStorage.setItem('workoutPlans', JSON.stringify(workoutPlans));
             localStorage.setItem('workoutHistory', JSON.stringify(workoutHistory));
+            localStorage.setItem('exerciseLibrary', JSON.stringify(exerciseLibrary));
             if (userPersonalInfo) {
                 localStorage.setItem('userPersonalInfo', JSON.stringify(userPersonalInfo));
             }
@@ -1763,6 +2019,40 @@
             renderTodayWorkout();
         }
 
+        // 确保动作有actualSets字段
+        function ensureActualSets(exercise) {
+            if (!exercise.actualSets || !Array.isArray(exercise.actualSets)) {
+                exercise.actualSets = [];
+                for (let i = 0; i < exercise.sets; i++) {
+                    exercise.actualSets.push({
+                        setNumber: i + 1,
+                        reps: 0,
+                        weight: exercise.weight,
+                        restTime: 60,
+                        completed: false
+                    });
+                }
+            } else if (exercise.actualSets.length !== exercise.sets) {
+                // 如果组数不匹配，重新初始化
+                const oldSets = [...exercise.actualSets];
+                exercise.actualSets = [];
+                for (let i = 0; i < exercise.sets; i++) {
+                    if (oldSets[i]) {
+                        exercise.actualSets.push(oldSets[i]);
+                    } else {
+                        exercise.actualSets.push({
+                            setNumber: i + 1,
+                            reps: 0,
+                            weight: exercise.weight,
+                            restTime: 60,
+                            completed: false
+                        });
+                    }
+                }
+            }
+            return exercise;
+        }
+
         // 渲染今日训练
         function renderTodayWorkout() {
             const workoutList = document.getElementById('today-workout-list');
@@ -1774,11 +2064,11 @@
             
             // 优先从历史记录获取（包含完成状态）
             if (workoutHistory[todayKey]) {
-                exercises = workoutHistory[todayKey].exercises;
+                exercises = workoutHistory[todayKey].exercises.map(ex => ensureActualSets(ex));
             } else {
                 // 从计划获取
                 const planExercises = workoutPlans[planDay] || [];
-                exercises = planExercises.map(ex => ({
+                exercises = planExercises.map(ex => ensureActualSets({
                     ...ex,
                     completed: false
                 }));
@@ -1796,41 +2086,82 @@
                 return;
             }
             
-            workoutList.innerHTML = exercises.map((exercise, index) => `
-                <div class="workout-card ${exercise.completed ? 'completed' : ''}" data-index="${index}">
-                    <div class="workout-header">
-                        <div class="workout-name">
-                            <div class="workout-checkbox ${exercise.completed ? 'checked' : ''}" data-action="toggle">
+            workoutList.innerHTML = exercises.map((exercise, index) => {
+                // 生成每组记录的HTML
+                const setsHtml = exercise.actualSets.map((set, setIndex) => `
+                    <div class="set-record" data-exercise-index="${index}" data-set-index="${setIndex}">
+                        <div class="set-number">
+                            <div class="set-checkbox ${set.completed ? 'checked' : ''}" data-action="toggle-set">
                                 <i data-lucide="check"></i>
                             </div>
-                            <span>${exercise.name}</span>
+                            <span>第${set.setNumber}组</span>
                         </div>
-                        <div style="display: flex; gap: 8px; align-items: center;">
-                            <button class="workout-edit-btn" data-action="edit" data-index="${index}">
-                                <i data-lucide="edit-2"></i>
-                            </button>
-                            <button class="workout-delete-btn" data-action="delete" data-index="${index}">
-                                <i data-lucide="trash-2"></i>
-                            </button>
-                            <span class="workout-muscle">${exercise.muscle}</span>
-                        </div>
-                    </div>
-                    <div class="workout-stats">
-                        <div class="stat-item">
-                            <span class="stat-label">组数</span>
-                            <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.sets}</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">次数</span>
-                            <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.reps}</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">重量</span>
-                            <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.weight}kg</span>
+                        <div class="set-inputs">
+                            <div class="set-input-group">
+                                <label>次数</label>
+                                <input type="number" class="set-reps-input" value="${set.reps || 0}" min="0" placeholder="0">
+                            </div>
+                            <div class="set-input-group">
+                                <label>重量(kg)</label>
+                                <input type="number" class="set-weight-input" value="${set.weight || 0}" min="0" step="0.5" placeholder="0">
+                            </div>
+                            <div class="set-input-group">
+                                <label>休息(秒)</label>
+                                <input type="number" class="set-rest-input" value="${set.restTime || 60}" min="0" placeholder="60">
+                            </div>
                         </div>
                     </div>
-                </div>
-            `).join('');
+                `).join('');
+                
+                // 计算已完成的组数
+                const completedSets = exercise.actualSets.filter(s => s.completed).length;
+                const totalSets = exercise.actualSets.length;
+                
+                return `
+                    <div class="workout-card ${exercise.completed ? 'completed' : ''}" data-index="${index}">
+                        <div class="workout-header">
+                            <div class="workout-name">
+                                <div class="workout-checkbox ${exercise.completed ? 'checked' : ''}" data-action="toggle">
+                                    <i data-lucide="check"></i>
+                                </div>
+                                <span>${exercise.name}</span>
+                            </div>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <button class="workout-edit-btn" data-action="toggle-sets" data-index="${index}" title="展开/收起组数记录">
+                                    <i data-lucide="chevron-down"></i>
+                                </button>
+                                <button class="workout-edit-btn" data-action="edit" data-index="${index}">
+                                    <i data-lucide="edit-2"></i>
+                                </button>
+                                <button class="workout-delete-btn" data-action="delete" data-index="${index}">
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+                                <span class="workout-muscle">${exercise.muscle}</span>
+                            </div>
+                        </div>
+                        <div class="workout-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">组数</span>
+                                <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${completedSets}/${totalSets}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">目标次数</span>
+                                <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.reps}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">目标重量</span>
+                                <span class="stat-value mono ${exercise.completed ? 'completed' : ''}">${exercise.weight}kg</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 每组记录区域 -->
+                        <div class="sets-container" id="sets-container-${index}" style="display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                            <h4 style="font-size: 14px; margin-bottom: 12px; color: var(--accent-secondary);">组数记录</h4>
+                            ${setsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
             
             // 添加事件监听
             const cards = workoutList.querySelectorAll('.workout-card');
@@ -1838,20 +2169,48 @@
                 const index = parseInt(card.dataset.index);
                 
                 // 点击勾选框切换状态
-                const checkbox = card.querySelector('.workout-checkbox');
-                checkbox.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    toggleTodayExercise(index);
+                const checkboxes = card.querySelectorAll('.workout-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleTodayExercise(index);
+                    });
                 });
                 
                 // 点击编辑按钮
-                const editBtn = card.querySelector('.workout-edit-btn');
-                if (editBtn) {
-                    editBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        openEditTodayModal(index);
-                    });
-                }
+                const editBtns = card.querySelectorAll('.workout-edit-btn');
+                editBtns.forEach(btn => {
+                    const action = btn.dataset.action;
+                    if (action === 'toggle-sets') {
+                        // 展开/收起组数记录
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const setsContainer = document.getElementById(`sets-container-${index}`);
+                            const icon = btn.querySelector('svg') || btn.querySelector('i');
+                            
+                            if (setsContainer.style.display === 'none') {
+                                setsContainer.style.display = 'block';
+                                // 切换图标为向上
+                                if (icon) {
+                                    icon.setAttribute('data-lucide', 'chevron-up');
+                                    lucide.createIcons();
+                                }
+                            } else {
+                                setsContainer.style.display = 'none';
+                                // 切换图标为向下
+                                if (icon) {
+                                    icon.setAttribute('data-lucide', 'chevron-down');
+                                    lucide.createIcons();
+                                }
+                            }
+                        });
+                    } else if (action === 'edit') {
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            openEditTodayModal(index);
+                        });
+                    }
+                });
                 
                 // 点击删除按钮
                 const deleteBtn = card.querySelector('.workout-delete-btn');
@@ -1869,6 +2228,48 @@
                     exerciseToDelete = { day: planDay, index: index, source: 'today' };
                     deleteType = 'today';
                     showModal('delete-confirm-modal');
+                });
+                
+                // 每组记录的事件监听
+                const setRecords = card.querySelectorAll('.set-record');
+                setRecords.forEach(setRecord => {
+                    const setIndex = parseInt(setRecord.dataset.setIndex);
+                    
+                    // 切换单组完成状态
+                    const setCheckbox = setRecord.querySelector('.set-checkbox');
+                    if (setCheckbox) {
+                        setCheckbox.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            toggleSetCompletion(index, setIndex);
+                        });
+                    }
+                    
+                    // 次数输入框变化
+                    const repsInput = setRecord.querySelector('.set-reps-input');
+                    if (repsInput) {
+                        repsInput.addEventListener('change', (e) => {
+                            const value = parseInt(e.target.value) || 0;
+                            updateSetRecord(index, setIndex, 'reps', value);
+                        });
+                    }
+                    
+                    // 重量输入框变化
+                    const weightInput = setRecord.querySelector('.set-weight-input');
+                    if (weightInput) {
+                        weightInput.addEventListener('change', (e) => {
+                            const value = parseFloat(e.target.value) || 0;
+                            updateSetRecord(index, setIndex, 'weight', value);
+                        });
+                    }
+                    
+                    // 休息时间输入框变化
+                    const restInput = setRecord.querySelector('.set-rest-input');
+                    if (restInput) {
+                        restInput.addEventListener('change', (e) => {
+                            const value = parseInt(e.target.value) || 60;
+                            updateSetRecord(index, setIndex, 'restTime', value);
+                        });
+                    }
                 });
             });
             
@@ -1890,7 +2291,7 @@
             if (!workoutHistory[todayKey]) {
                 const planExercises = workoutPlans[planDay] || [];
                 workoutHistory[todayKey] = {
-                    exercises: planExercises.map(ex => ({ ...ex, completed: false })),
+                    exercises: planExercises.map(ex => ensureActualSets({ ...ex, completed: false })),
                     muscles: [...new Set(planExercises.map(ex => ex.muscle))]
                 };
             }
@@ -1903,6 +2304,80 @@
             
             // 重新渲染
             renderTodayWorkout();
+        }
+
+        // 切换单组完成状态
+        function toggleSetCompletion(exerciseIndex, setIndex) {
+            const todayKey = formatDateKey(currentDate);
+            const dayOfWeek = currentDate.getDay();
+            const planDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            
+            // 如果今日没有历史记录，创建一个
+            if (!workoutHistory[todayKey]) {
+                const planExercises = workoutPlans[planDay] || [];
+                workoutHistory[todayKey] = {
+                    exercises: planExercises.map(ex => ensureActualSets({ ...ex, completed: false })),
+                    muscles: [...new Set(planExercises.map(ex => ex.muscle))]
+                };
+            }
+            
+            // 确保有actualSets字段
+            if (!workoutHistory[todayKey].exercises[exerciseIndex].actualSets) {
+                workoutHistory[todayKey].exercises[exerciseIndex] = ensureActualSets(workoutHistory[todayKey].exercises[exerciseIndex]);
+            }
+            
+            // 切换单组完成状态
+            const set = workoutHistory[todayKey].exercises[exerciseIndex].actualSets[setIndex];
+            if (set) {
+                set.completed = !set.completed;
+                
+                // 检查是否所有组都完成了
+                const allSetsCompleted = workoutHistory[todayKey].exercises[exerciseIndex].actualSets.every(s => s.completed);
+                // 自动标记动作完成如果所有组都完成了
+                if (allSetsCompleted && !workoutHistory[todayKey].exercises[exerciseIndex].completed) {
+                    workoutHistory[todayKey].exercises[exerciseIndex].completed = true;
+                }
+                // 如果有组未完成，取消动作完成状态
+                else if (!allSetsCompleted && workoutHistory[todayKey].exercises[exerciseIndex].completed) {
+                    workoutHistory[todayKey].exercises[exerciseIndex].completed = false;
+                }
+            }
+            
+            // 保存数据
+            saveData();
+            
+            // 重新渲染
+            renderTodayWorkout();
+        }
+
+        // 更新单组记录
+        function updateSetRecord(exerciseIndex, setIndex, field, value) {
+            const todayKey = formatDateKey(currentDate);
+            const dayOfWeek = currentDate.getDay();
+            const planDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            
+            // 如果今日没有历史记录，创建一个
+            if (!workoutHistory[todayKey]) {
+                const planExercises = workoutPlans[planDay] || [];
+                workoutHistory[todayKey] = {
+                    exercises: planExercises.map(ex => ensureActualSets({ ...ex, completed: false })),
+                    muscles: [...new Set(planExercises.map(ex => ex.muscle))]
+                };
+            }
+            
+            // 确保有actualSets字段
+            if (!workoutHistory[todayKey].exercises[exerciseIndex].actualSets) {
+                workoutHistory[todayKey].exercises[exerciseIndex] = ensureActualSets(workoutHistory[todayKey].exercises[exerciseIndex]);
+            }
+            
+            // 更新单组记录
+            const set = workoutHistory[todayKey].exercises[exerciseIndex].actualSets[setIndex];
+            if (set) {
+                set[field] = value;
+            }
+            
+            // 保存数据
+            saveData();
         }
 
         // 更新进度条
@@ -2842,36 +3317,113 @@
 
         // 初始化弹窗
         function initModals() {
-            // 添加动作表单提交
-            document.getElementById('add-exercise-form').addEventListener('submit', (e) => {
-                e.preventDefault();
+            // 添加方式选择按钮事件
+            const useLibraryBtn = document.getElementById('use-library-btn');
+            const useManualBtn = document.getElementById('use-manual-btn');
+            const libraryFormSection = document.getElementById('library-form-section');
+            const manualFormSection = document.getElementById('manual-form-section');
+            
+            function switchToLibrary() {
+                useLibraryBtn.classList.add('submit-btn');
+                useLibraryBtn.classList.remove('cancel-btn');
+                useManualBtn.classList.add('cancel-btn');
+                useManualBtn.classList.remove('submit-btn');
+                libraryFormSection.style.display = 'block';
+                manualFormSection.style.display = 'none';
+            }
+            
+            function switchToManual() {
+                useManualBtn.classList.add('submit-btn');
+                useManualBtn.classList.remove('cancel-btn');
+                useLibraryBtn.classList.add('cancel-btn');
+                useLibraryBtn.classList.remove('submit-btn');
+                manualFormSection.style.display = 'block';
+                libraryFormSection.style.display = 'none';
+            }
+            
+            useLibraryBtn.addEventListener('click', switchToLibrary);
+            useManualBtn.addEventListener('click', switchToManual);
+            
+            // 默认从动作库选择
+            switchToLibrary();
+            
+            // 动作库部位选择事件
+            const libraryMuscleSelect = document.getElementById('library-muscle');
+            const libraryExerciseSelect = document.getElementById('library-exercise');
+            const libraryExercisePreview = document.getElementById('library-exercise-preview');
+            const librarySubmitBtn = document.getElementById('library-submit-btn');
+            
+            libraryMuscleSelect.addEventListener('change', () => {
+                const selectedMuscle = libraryMuscleSelect.value;
                 
-                const name = document.getElementById('exercise-name').value.trim();
-                const sets = parseInt(document.getElementById('exercise-sets').value);
-                const reps = parseInt(document.getElementById('exercise-reps').value);
-                const weight = parseFloat(document.getElementById('exercise-weight').value) || 0;
-                const muscle = document.getElementById('exercise-muscle').value;
-                
-                if (!name || !sets || !reps || !muscle) {
-                    alert('请填写完整信息');
+                if (!selectedMuscle) {
+                    libraryExerciseSelect.innerHTML = '<option value="">请先选择部位</option>';
+                    libraryExerciseSelect.disabled = true;
+                    libraryExercisePreview.style.display = 'none';
+                    librarySubmitBtn.disabled = true;
                     return;
                 }
                 
-                // 创建新动作
-                const newExercise = {
-                    id: Date.now(),
-                    name: name,
-                    sets: sets,
-                    reps: reps,
-                    weight: weight,
-                    muscle: muscle
-                };
+                // 加载对应部位的动作
+                const exercises = exerciseLibrary[selectedMuscle] || [];
                 
+                if (exercises.length === 0) {
+                    libraryExerciseSelect.innerHTML = '<option value="">该部位暂无动作</option>';
+                    libraryExerciseSelect.disabled = true;
+                    libraryExercisePreview.style.display = 'none';
+                    librarySubmitBtn.disabled = true;
+                    return;
+                }
+                
+                libraryExerciseSelect.innerHTML = '<option value="">选择动作</option>' + 
+                    exercises.map(ex => `<option value="${ex.id}">${ex.name}</option>`).join('');
+                libraryExerciseSelect.disabled = false;
+                libraryExercisePreview.style.display = 'none';
+                librarySubmitBtn.disabled = true;
+                
+                // 清空调整参数
+                document.getElementById('library-sets').value = '';
+                document.getElementById('library-reps').value = '';
+                document.getElementById('library-weight').value = '';
+            });
+            
+            // 动作选择事件
+            libraryExerciseSelect.addEventListener('change', () => {
+                const selectedMuscle = libraryMuscleSelect.value;
+                const selectedExerciseId = libraryExerciseSelect.value;
+                
+                if (!selectedExerciseId) {
+                    libraryExercisePreview.style.display = 'none';
+                    librarySubmitBtn.disabled = true;
+                    return;
+                }
+                
+                // 查找选中的动作
+                const exercises = exerciseLibrary[selectedMuscle] || [];
+                const selectedExercise = exercises.find(ex => ex.id === selectedExerciseId);
+                
+                if (!selectedExercise) return;
+                
+                // 显示预览
+                document.getElementById('preview-sets').textContent = selectedExercise.defaultSets;
+                document.getElementById('preview-reps').textContent = selectedExercise.defaultReps;
+                document.getElementById('preview-weight').textContent = selectedExercise.defaultWeight + 'kg';
+                libraryExercisePreview.style.display = 'block';
+                librarySubmitBtn.disabled = false;
+                
+                // 填充调整参数（默认使用动作库的默认值）
+                document.getElementById('library-sets').value = selectedExercise.defaultSets;
+                document.getElementById('library-reps').value = selectedExercise.defaultReps;
+                document.getElementById('library-weight').value = selectedExercise.defaultWeight;
+            });
+            
+            // 辅助函数：添加动作到计划和今日记录
+            function addExerciseToPlan(exerciseData) {
                 // 添加到计划
                 if (!workoutPlans[currentSelectedDay]) {
                     workoutPlans[currentSelectedDay] = [];
                 }
-                workoutPlans[currentSelectedDay].push(newExercise);
+                workoutPlans[currentSelectedDay].push(exerciseData);
                 
                 // 检查是否是今天的计划，如果是，同步更新今日历史记录
                 const today = new Date();
@@ -2894,11 +3446,25 @@
                             muscles: []
                         };
                     }
-                    // 添加新动作到历史记录
-                    workoutHistory[todayKey].exercises.push({
-                        ...newExercise,
-                        completed: false
-                    });
+                    // 添加新动作到历史记录，包含每组记录的初始结构
+                    const todayExercise = {
+                        ...exerciseData,
+                        completed: false,
+                        actualSets: []
+                    };
+                    
+                    // 初始化每组记录
+                    for (let i = 0; i < exerciseData.sets; i++) {
+                        todayExercise.actualSets.push({
+                            setNumber: i + 1,
+                            reps: 0,
+                            weight: exerciseData.weight,
+                            restTime: 60, // 默认休息60秒
+                            completed: false
+                        });
+                    }
+                    
+                    workoutHistory[todayKey].exercises.push(todayExercise);
                     // 更新肌肉列表
                     workoutHistory[todayKey].muscles = [...new Set(
                         workoutHistory[todayKey].exercises.map(e => e.muscle)
@@ -2908,24 +3474,144 @@
                 // 保存数据
                 saveData();
                 
-                // 关闭弹窗
-                hideModal('add-exercise-modal');
-                
-                // 重置表单
-                document.getElementById('add-exercise-form').reset();
-                
                 // 重新渲染
                 if (isTodayPage) {
                     renderTodayWorkout();
                 } else {
                     renderDayWorkout();
                 }
+            }
+            
+            // 从动作库添加动作
+            function addFromLibrary() {
+                const selectedMuscle = libraryMuscleSelect.value;
+                const selectedExerciseId = libraryExerciseSelect.value;
+                
+                if (!selectedMuscle || !selectedExerciseId) {
+                    alert('请选择训练部位和动作');
+                    return;
+                }
+                
+                // 查找选中的动作
+                const exercises = exerciseLibrary[selectedMuscle] || [];
+                const selectedExercise = exercises.find(ex => ex.id === selectedExerciseId);
+                
+                if (!selectedExercise) {
+                    alert('未找到选中的动作');
+                    return;
+                }
+                
+                // 获取调整后的参数
+                let sets = parseInt(document.getElementById('library-sets').value) || selectedExercise.defaultSets;
+                let reps = parseInt(document.getElementById('library-reps').value) || selectedExercise.defaultReps;
+                let weight = parseFloat(document.getElementById('library-weight').value) || selectedExercise.defaultWeight;
+                
+                // 验证参数
+                if (!sets || sets <= 0) {
+                    alert('请输入有效的组数');
+                    return;
+                }
+                if (!reps || reps <= 0) {
+                    alert('请输入有效的次数');
+                    return;
+                }
+                if (weight < 0) {
+                    alert('重量不能为负数');
+                    return;
+                }
+                
+                // 创建新动作
+                const newExercise = {
+                    id: Date.now(),
+                    name: selectedExercise.name,
+                    sets: sets,
+                    reps: reps,
+                    weight: weight,
+                    muscle: selectedMuscle
+                };
+                
+                // 添加到计划
+                addExerciseToPlan(newExercise);
+                
+                // 关闭弹窗
+                hideModal('add-exercise-modal');
+                
+                // 重置表单
+                resetAddExerciseForm();
+            }
+            
+            // 手动添加动作
+            function addFromManual() {
+                const name = document.getElementById('manual-exercise-name').value.trim();
+                const sets = parseInt(document.getElementById('manual-exercise-sets').value);
+                const reps = parseInt(document.getElementById('manual-exercise-reps').value);
+                const weight = parseFloat(document.getElementById('manual-exercise-weight').value) || 0;
+                const muscle = document.getElementById('manual-exercise-muscle').value;
+                
+                if (!name || !sets || !reps || !muscle) {
+                    alert('请填写完整信息');
+                    return;
+                }
+                
+                // 验证参数
+                if (sets <= 0) {
+                    alert('组数必须大于0');
+                    return;
+                }
+                if (reps <= 0) {
+                    alert('次数必须大于0');
+                    return;
+                }
+                if (weight < 0) {
+                    alert('重量不能为负数');
+                    return;
+                }
+                
+                // 创建新动作
+                const newExercise = {
+                    id: Date.now(),
+                    name: name,
+                    sets: sets,
+                    reps: reps,
+                    weight: weight,
+                    muscle: muscle
+                };
+                
+                // 添加到计划
+                addExerciseToPlan(newExercise);
+                
+                // 关闭弹窗
+                hideModal('add-exercise-modal');
+                
+                // 重置表单
+                resetAddExerciseForm();
+            }
+            
+            // 重置添加动作表单
+            function resetAddExerciseForm() {
+                document.getElementById('add-exercise-form').reset();
+                libraryExercisePreview.style.display = 'none';
+                librarySubmitBtn.disabled = true;
+                libraryExerciseSelect.innerHTML = '<option value="">请先选择部位</option>';
+                libraryExerciseSelect.disabled = true;
+            }
+            
+            // 添加动作表单提交
+            document.getElementById('add-exercise-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // 判断当前显示的是哪个表单
+                if (libraryFormSection.style.display === 'block') {
+                    addFromLibrary();
+                } else {
+                    addFromManual();
+                }
             });
             
             // 关闭添加动作弹窗
             document.getElementById('close-add-modal').addEventListener('click', () => {
                 hideModal('add-exercise-modal');
-                document.getElementById('add-exercise-form').reset();
+                resetAddExerciseForm();
             });
             
             // 编辑今日动作表单提交
