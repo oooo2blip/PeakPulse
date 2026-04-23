@@ -1253,7 +1253,223 @@
         }
         
         .set-input-group input::placeholder {
+                color: var(--text-muted);
+            }
+            
+        /* 图表容器样式 */
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .chart-controls {
+            margin-bottom: 16px;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 10px;
+        }
+        
+        #exercise-chart {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        
+        /* 新纪录标记样式 */
+        .new-record-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: linear-gradient(135deg, var(--accent-success), #34d399);
+            color: white;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+        }
+        
+        /* 肌肉解剖图样式 */
+        .muscle-anatomy-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .muscle-anatomy-wrapper {
+            position: relative;
+        }
+        
+        .muscle-view-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .muscle-view-btn {
+            flex: 1;
+            padding: 10px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .muscle-view-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-secondary);
+        }
+        
+        .muscle-view-btn.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(129, 140, 248, 0.1));
+            border-color: var(--accent-primary);
+            color: var(--accent-secondary);
+        }
+        
+        .muscle-anatomy {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            height: 400px;
+        }
+        
+        .muscle-group {
+            position: absolute;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 2px solid transparent;
+            border-radius: 8px;
+        }
+        
+        .muscle-group:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+        
+        .muscle-shape {
+            width: 100%;
+            height: 100%;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            opacity: 0.8;
+            transition: opacity var(--transition-fast);
+        }
+        
+        .muscle-shape:hover {
+            opacity: 1;
+        }
+        
+        .muscle-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
             color: var(--text-muted);
+            white-space: nowrap;
+        }
+        
+        .muscle-legend {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        
+        /* 记录提示样式 */
+        .record-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--accent-success), #34d399);
+            color: white;
+            padding: 12px 24px;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transition: all var(--transition-normal);
+        }
+        
+        .record-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        
+        .record-toast i {
+            width: 20px;
+            height: 20px;
         }
         
         /* 响应式调整 */
@@ -1450,6 +1666,50 @@
                     <h3 class="stats-section-title">肌肉训练频率</h3>
                     <div class="muscle-stats" id="muscle-stats">
                         <!-- 肌肉训练频率将通过JS动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 class="stats-section-title">动作历史曲线图</h3>
+                    <div class="chart-controls">
+                        <select id="exercise-select" class="form-select">
+                            <option value="">选择动作查看历史</option>
+                        </select>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="exercise-chart"></canvas>
+                    </div>
+                    <div id="chart-empty" class="empty-state" style="display: none; padding: 40px 20px;">
+                        <i data-lucide="bar-chart-2"></i>
+                        <p>暂无训练数据</p>
+                        <p style="margin-top: 8px; font-size: 12px;">开始训练后这里会显示历史数据</p>
+                    </div>
+                </div>
+                
+                <div class="muscle-anatomy-container">
+                    <h3 class="stats-section-title">肌肉训练状态</h3>
+                    <div class="muscle-anatomy-wrapper">
+                        <div class="muscle-view-selector">
+                            <button class="muscle-view-btn active" data-view="front">正面</button>
+                            <button class="muscle-view-btn" data-view="back">背面</button>
+                        </div>
+                        <div class="muscle-anatomy" id="muscle-anatomy">
+                            <!-- 肌肉解剖图将通过JS动态生成 -->
+                        </div>
+                        <div class="muscle-legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: var(--accent-success);"></div>
+                                <span>活跃</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: var(--accent-warning);"></div>
+                                <span>一般</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: var(--accent-primary);"></div>
+                                <span>高频</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -2125,6 +2385,12 @@
                                     <i data-lucide="check"></i>
                                 </div>
                                 <span>${exercise.name}</span>
+                                ${exercise.isNewRecord ? `
+                                    <span class="new-record-badge">
+                                        <i data-lucide="trophy"></i>
+                                        <span>新纪录 ${exercise.newRecordWeight}kg</span>
+                                    </span>
+                                ` : ''}
                             </div>
                             <div style="display: flex; gap: 8px; align-items: center;">
                                 <button class="workout-edit-btn" data-action="toggle-sets" data-index="${index}" title="展开/收起组数记录">
@@ -2331,8 +2597,16 @@
                 };
             }
             
+            const exercise = workoutHistory[todayKey].exercises[index];
+            const wasCompleted = exercise.completed;
+            
             // 切换完成状态
-            workoutHistory[todayKey].exercises[index].completed = !workoutHistory[todayKey].exercises[index].completed;
+            exercise.completed = !exercise.completed;
+            
+            // 如果是从未完成变为完成，检查是否是新纪录
+            if (!wasCompleted && exercise.completed) {
+                checkAndMarkNewRecord(exercise, todayKey);
+            }
             
             // 保存数据
             saveData();
@@ -2361,20 +2635,25 @@
                 workoutHistory[todayKey].exercises[exerciseIndex] = ensureActualSets(workoutHistory[todayKey].exercises[exerciseIndex]);
             }
             
+            const exercise = workoutHistory[todayKey].exercises[exerciseIndex];
+            const wasCompleted = exercise.completed;
+            
             // 切换单组完成状态
-            const set = workoutHistory[todayKey].exercises[exerciseIndex].actualSets[setIndex];
+            const set = exercise.actualSets[setIndex];
             if (set) {
                 set.completed = !set.completed;
                 
                 // 检查是否所有组都完成了
-                const allSetsCompleted = workoutHistory[todayKey].exercises[exerciseIndex].actualSets.every(s => s.completed);
+                const allSetsCompleted = exercise.actualSets.every(s => s.completed);
                 // 自动标记动作完成如果所有组都完成了
-                if (allSetsCompleted && !workoutHistory[todayKey].exercises[exerciseIndex].completed) {
-                    workoutHistory[todayKey].exercises[exerciseIndex].completed = true;
+                if (allSetsCompleted && !wasCompleted) {
+                    exercise.completed = true;
+                    // 检查是否是新纪录
+                    checkAndMarkNewRecord(exercise, todayKey);
                 }
                 // 如果有组未完成，取消动作完成状态
-                else if (!allSetsCompleted && workoutHistory[todayKey].exercises[exerciseIndex].completed) {
-                    workoutHistory[todayKey].exercises[exerciseIndex].completed = false;
+                else if (!allSetsCompleted && wasCompleted) {
+                    exercise.completed = false;
                 }
             }
             
@@ -3347,7 +3626,356 @@
                 `;
             }
             
+            // 渲染动作历史曲线图
+            renderExerciseChart();
+            
+            // 渲染肌肉解剖图
+            renderMuscleAnatomy(muscleFrequency);
+            
             lucide.createIcons();
+        }
+        
+        // 渲染动作历史曲线图
+        function renderExerciseChart() {
+            const exerciseSelect = document.getElementById('exercise-select');
+            const chartWrapper = document.querySelector('.chart-wrapper');
+            const chartEmpty = document.getElementById('chart-empty');
+            
+            // 收集所有唯一的动作名称
+            const allExercises = new Set();
+            Object.values(workoutHistory).forEach(history => {
+                history.exercises.forEach(exercise => {
+                    allExercises.add(exercise.name);
+                });
+            });
+            
+            // 如果没有数据
+            if (allExercises.size === 0) {
+                chartWrapper.style.display = 'none';
+                chartEmpty.style.display = 'flex';
+                return;
+            }
+            
+            chartWrapper.style.display = 'block';
+            chartEmpty.style.display = 'none';
+            
+            // 填充动作选择器
+            exerciseSelect.innerHTML = '<option value="">选择动作查看历史</option>' +
+                [...allExercises].map(name => `<option value="${name}">${name}</option>`).join('');
+            
+            // 添加选择事件
+            exerciseSelect.addEventListener('change', () => {
+                const selectedExercise = exerciseSelect.value;
+                if (selectedExercise) {
+                    drawExerciseChart(selectedExercise);
+                }
+            });
+            
+            // 默认绘制第一个动作的图表
+            const firstExercise = [...allExercises][0];
+            exerciseSelect.value = firstExercise;
+            drawExerciseChart(firstExercise);
+        }
+        
+        // 绘制动作曲线图
+        function drawExerciseChart(exerciseName) {
+            const canvas = document.getElementById('exercise-chart');
+            const ctx = canvas.getContext('2d');
+            
+            // 设置画布大小
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width - 20;
+            canvas.height = rect.height - 20;
+            
+            // 收集该动作的历史数据
+            const exerciseHistory = [];
+            Object.keys(workoutHistory).forEach(dateKey => {
+                const history = workoutHistory[dateKey];
+                history.exercises.forEach(exercise => {
+                    if (exercise.name === exerciseName && exercise.completed) {
+                        // 找到该组的最大重量
+                        let maxWeight = exercise.weight;
+                        if (exercise.actualSets && exercise.actualSets.length > 0) {
+                            maxWeight = Math.max(...exercise.actualSets.map(s => s.weight || 0));
+                        }
+                        
+                        // 检查是否是历史最高重量
+                        const isNewRecord = checkIsNewRecord(exerciseName, dateKey, maxWeight);
+                        
+                        exerciseHistory.push({
+                            date: dateKey,
+                            weight: maxWeight,
+                            isNewRecord: isNewRecord
+                        });
+                    }
+                });
+            });
+            
+            // 按日期排序
+            exerciseHistory.sort((a, b) => new Date(a.date.replace(/-/g, '/')) - new Date(b.date.replace(/-/g, '/')));
+            
+            if (exerciseHistory.length === 0) {
+                // 清空画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+            
+            // 计算图表尺寸
+            const padding = 40;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding * 2;
+            
+            // 找到最大和最小重量
+            const weights = exerciseHistory.map(h => h.weight);
+            const maxWeight = Math.max(...weights);
+            const minWeight = Math.min(...weights);
+            const weightRange = maxWeight - minWeight || 1;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制背景网格
+            ctx.strokeStyle = 'rgba(45, 45, 74, 0.5)';
+            ctx.lineWidth = 1;
+            
+            // 水平网格线
+            const gridLines = 5;
+            for (let i = 0; i <= gridLines; i++) {
+                const y = padding + (chartHeight / gridLines) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(canvas.width - padding, y);
+                ctx.stroke();
+                
+                // Y轴标签
+                const weight = maxWeight - (weightRange / gridLines) * i;
+                ctx.fillStyle = 'rgba(160, 160, 184, 0.8)';
+                ctx.font = '10px JetBrains Mono, monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(weight.toFixed(1) + 'kg', padding - 5, y + 3);
+            }
+            
+            // 绘制折线
+            ctx.beginPath();
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 2;
+            
+            exerciseHistory.forEach((point, index) => {
+                const x = padding + (chartWidth / (exerciseHistory.length - 1 || 1)) * index;
+                const y = padding + chartHeight - ((point.weight - minWeight) / weightRange) * chartHeight;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+            
+            // 绘制点和标记
+            exerciseHistory.forEach((point, index) => {
+                const x = padding + (chartWidth / (exerciseHistory.length - 1 || 1)) * index;
+                const y = padding + chartHeight - ((point.weight - minWeight) / weightRange) * chartHeight;
+                
+                // 绘制点
+                ctx.beginPath();
+                if (point.isNewRecord) {
+                    // 新纪录用特殊标记
+                    ctx.fillStyle = '#10b981';
+                    ctx.arc(x, y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 添加星形标记
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 10px JetBrains Mono, monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('★', x, y + 3);
+                } else {
+                    ctx.fillStyle = '#6366f1';
+                    ctx.arc(x, y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // 绘制X轴标签（日期）
+                const dateLabel = point.date.slice(5); // MM-DD
+                ctx.fillStyle = 'rgba(160, 160, 184, 0.8)';
+                ctx.font = '9px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(dateLabel, x, canvas.height - padding + 15);
+            });
+        }
+        
+        // 检查是否是新纪录
+        function checkIsNewRecord(exerciseName, currentDate, currentWeight) {
+            const currentDateObj = new Date(currentDate.replace(/-/g, '/'));
+            let isNewRecord = true;
+            
+            Object.keys(workoutHistory).forEach(dateKey => {
+                if (dateKey === currentDate) return;
+                
+                const dateObj = new Date(dateKey.replace(/-/g, '/'));
+                if (dateObj >= currentDateObj) return; // 只检查之前的日期
+                
+                const history = workoutHistory[dateKey];
+                history.exercises.forEach(exercise => {
+                    if (exercise.name === exerciseName && exercise.completed) {
+                        let maxWeight = exercise.weight;
+                        if (exercise.actualSets && exercise.actualSets.length > 0) {
+                            maxWeight = Math.max(...exercise.actualSets.map(s => s.weight || 0));
+                        }
+                        if (maxWeight >= currentWeight) {
+                            isNewRecord = false;
+                        }
+                    }
+                });
+            });
+            
+            return isNewRecord;
+        }
+        
+        // 渲染肌肉解剖图
+        function renderMuscleAnatomy(muscleFrequency) {
+            const muscleAnatomy = document.getElementById('muscle-anatomy');
+            let currentView = 'front';
+            
+            // 定义肌肉部位的位置和尺寸（正面视图）
+            const frontMuscles = [
+                { name: '胸部', muscle: '胸部', x: 75, y: 60, width: 150, height: 70 },
+                { name: '肩部', muscle: '肩部', x: 50, y: 40, width: 200, height: 40 },
+                { name: '肱二头肌', muscle: '肱二头肌', x: 30, y: 80, width: 40, height: 80 },
+                { name: '肱三头肌', muscle: '肱三头肌', x: 230, y: 80, width: 40, height: 80 },
+                { name: '腹部', muscle: '核心', x: 90, y: 130, width: 120, height: 60 },
+                { name: '大腿', muscle: '腿部', x: 70, y: 190, width: 70, height: 100 },
+                { name: '大腿', muscle: '腿部', x: 160, y: 190, width: 70, height: 100 },
+                { name: '小腿', muscle: '腿部', x: 75, y: 290, width: 50, height: 80 },
+                { name: '小腿', muscle: '腿部', x: 175, y: 290, width: 50, height: 80 }
+            ];
+            
+            // 定义肌肉部位的位置和尺寸（背面视图）
+            const backMuscles = [
+                { name: '背部', muscle: '背部', x: 75, y: 60, width: 150, height: 90 },
+                { name: '斜方肌', muscle: '背部', x: 90, y: 40, width: 120, height: 30 },
+                { name: '三角肌后束', muscle: '肩部', x: 50, y: 50, width: 50, height: 40 },
+                { name: '三角肌后束', muscle: '肩部', x: 200, y: 50, width: 50, height: 40 },
+                { name: '肱三头肌', muscle: '肱三头肌', x: 30, y: 90, width: 40, height: 80 },
+                { name: '肱三头肌', muscle: '肱三头肌', x: 230, y: 90, width: 40, height: 80 },
+                { name: '下背', muscle: '背部', x: 100, y: 150, width: 100, height: 40 },
+                { name: '臀部', muscle: '臀部', x: 90, y: 190, width: 120, height: 50 },
+                { name: '大腿后侧', muscle: '腿部', x: 70, y: 240, width: 70, height: 100 },
+                { name: '大腿后侧', muscle: '腿部', x: 160, y: 240, width: 70, height: 100 },
+                { name: '小腿', muscle: '腿部', x: 75, y: 340, width: 50, height: 60 },
+                { name: '小腿', muscle: '腿部', x: 175, y: 340, width: 50, height: 60 }
+            ];
+            
+            // 计算最高频率用于渐变
+            const maxFreq = Math.max(...Object.values(muscleFrequency), 1);
+            
+            function getMuscleColor(frequency) {
+                if (frequency === 0) {
+                    return 'rgba(108, 108, 138, 0.3)'; // 未训练 - 灰色
+                }
+                
+                const ratio = frequency / maxFreq;
+                
+                // 根据频率返回不同的渐变颜色
+                if (ratio >= 0.8) {
+                    return `linear-gradient(135deg, rgba(99, 102, 241, ${0.3 + ratio * 0.5}), rgba(129, 140, 248, ${0.4 + ratio * 0.5}))`;
+                } else if (ratio >= 0.5) {
+                    return `linear-gradient(135deg, rgba(245, 158, 11, ${0.3 + ratio * 0.5}), rgba(251, 191, 36, ${0.4 + ratio * 0.5}))`;
+                } else {
+                    return `linear-gradient(135deg, rgba(16, 185, 129, ${0.3 + ratio * 0.5}), rgba(52, 211, 153, ${0.4 + ratio * 0.5}))`;
+                }
+            }
+            
+            function renderView(view) {
+                const muscles = view === 'front' ? frontMuscles : backMuscles;
+                
+                muscleAnatomy.innerHTML = muscles.map((muscle, index) => {
+                    const frequency = muscleFrequency[muscle.muscle] || 0;
+                    const color = getMuscleColor(frequency);
+                    
+                    return `
+                        <div class="muscle-group" 
+                             style="left: ${muscle.x}px; top: ${muscle.y}px; width: ${muscle.width}px; height: ${muscle.height}px;"
+                             data-muscle="${muscle.muscle}"
+                             data-frequency="${frequency}">
+                            <div class="muscle-shape" 
+                                 style="background: ${color};"
+                                 title="${muscle.name}: ${frequency}次训练">
+                                ${frequency > 0 ? frequency : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                // 添加视图切换按钮事件
+                document.querySelectorAll('.muscle-view-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.muscle-view-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        renderView(btn.dataset.view);
+                    });
+                });
+            }
+            
+            // 初始渲染正面视图
+            renderView('front');
+        }
+        
+        // 显示新纪录提示
+        function showNewRecordToast(exerciseName, weight) {
+            // 创建toast元素
+            let toast = document.getElementById('record-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'record-toast';
+                toast.className = 'record-toast';
+                document.body.appendChild(toast);
+            }
+            
+            toast.innerHTML = `
+                <i data-lucide="trophy"></i>
+                <span>新纪录！${exerciseName} - ${weight}kg</span>
+            `;
+            
+            lucide.createIcons();
+            
+            // 显示toast
+            toast.classList.add('show');
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 检查并标记新纪录
+        function checkAndMarkNewRecord(exercise, todayKey) {
+            if (!exercise.completed) return false;
+            
+            // 找到该动作的最大重量
+            let maxWeight = exercise.weight;
+            if (exercise.actualSets && exercise.actualSets.length > 0) {
+                const completedSets = exercise.actualSets.filter(s => s.completed);
+                if (completedSets.length > 0) {
+                    maxWeight = Math.max(...completedSets.map(s => s.weight || 0));
+                }
+            }
+            
+            // 检查是否是新纪录
+            if (checkIsNewRecord(exercise.name, todayKey, maxWeight)) {
+                // 显示toast提示
+                showNewRecordToast(exercise.name, maxWeight);
+                
+                // 标记新纪录
+                exercise.isNewRecord = true;
+                exercise.newRecordWeight = maxWeight;
+                
+                return true;
+            }
+            
+            return false;
         }
 
         // 初始化弹窗
